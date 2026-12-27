@@ -74,11 +74,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "author", content: "elpic" },
       { name: "robots", content: "index, follow" },
+      { name: "google-site-verification", content: "360yZAeos4yLugqbNrqcum7E3jMLXVLYeleKE-TOkiY" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "elpic/templates" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
-    links: [{ rel: "stylesheet", href: appCss }],
+    links: [
+      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+      { rel: "stylesheet", href: appCss },
+    ],
     scripts: [
       {
         type: "application/ld+json",
@@ -93,6 +97,18 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           license: "https://opensource.org/licenses/MIT",
           author: { "@type": "Organization", name: "elpic" },
         }),
+      },
+      {
+        src: "https://www.googletagmanager.com/gtag/js?id=G-H3R72SXYGE",
+        async: true,
+      },
+      {
+        children:
+          'window.dataLayer = window.dataLayer || []; function gtag() { dataLayer.push(arguments); } gtag("js", new Date()); gtag("config", "G-H3R72SXYGE");',
+      },
+      {
+        children:
+          'if (location.hostname === "templates.getbp.dev" || location.hostname.endsWith(".vercel.app")) { window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); }; var s = document.createElement("script"); s.defer = true; s.src = "/_vercel/insights/script.js"; document.head.appendChild(s); }',
       },
     ],
   }),

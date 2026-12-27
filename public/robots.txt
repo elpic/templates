@@ -1,3 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://elpic.github.io/templates/sitemap.xml
+Sitemap: https://templates.getbp.dev/sitemap.xml
+# LLM documentation: https://templates.getbp.dev/llms.txt

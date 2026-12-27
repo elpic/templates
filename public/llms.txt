@@ -4,12 +4,18 @@
 
 ## Pages
 
-- [Home](/): Overview of all blueprint templates, categories, and the render command.
-- [Python Container](/templates/containers-python): Multi-stage prod + dev Dockerfiles for Python.
-- [TypeScript Container](/templates/containers-typescript): Multi-stage prod + dev Dockerfiles for Node.js / TypeScript.
-- [Go Integration](/templates/actions-github-integration-go): PR integration workflow for Go projects.
-- [Node Integration](/templates/actions-github-integration-node): PR integration workflow for Node.js/TypeScript.
-- [Python Integration](/templates/actions-github-integration-python): PR integration workflow for Python.
-- [Python Package Publish](/templates/actions-github-delivery-python): Build and publish Python packages to PyPI, GitHub Packages, or JFrog Artifactory.
-- [GitHub Release Publish](/templates/actions-github-delivery-github-release): Build and create a GitHub Release with artifacts.
-- [Drift Check](/templates/actions-github-drift-check): GitHub Actions PR check that runs `blueprint check` against one or many blueprints via a CHECKS JSON array.
+- [Home](https://templates.getbp.dev/): Overview of all blueprint templates, categories, and the render command.
+- [Python Container](https://templates.getbp.dev/templates/containers-python): Multi-stage prod + dev Dockerfiles for Python.
+- [TypeScript Container](https://templates.getbp.dev/templates/containers-typescript): Multi-stage prod + dev Dockerfiles for Node.js / TypeScript.
+- [Go Integration](https://templates.getbp.dev/templates/actions-github-integration-go): PR integration workflow for Go projects.
+- [Node Integration](https://templates.getbp.dev/templates/actions-github-integration-node): PR integration workflow for Node.js / TypeScript.
+- [Python Integration](https://templates.getbp.dev/templates/actions-github-integration-python): PR integration workflow for Python.
+- [Python Package Publish](https://templates.getbp.dev/templates/actions-github-delivery-python): Build and publish Python packages to PyPI, GitHub Packages, or JFrog Artifactory.
+- [GitHub Release Publish](https://templates.getbp.dev/templates/actions-github-delivery-github-release): Build and create a GitHub Release with artifacts.
+- [Drift Check](https://templates.getbp.dev/templates/actions-github-drift-check): GitHub Actions PR check that runs `blueprint check` against one or many blueprints via a CHECKS JSON array.
+
+## Resources
+
+- [GitHub repository](https://github.com/elpic/templates): Source for every template.
+- [Blueprint](https://getbp.dev/): The CLI that renders and checks these templates.
+- [elpic/actions](https://actions.getbp.dev/): Reusable GitHub Actions.

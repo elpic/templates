@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
-import { TEMPLATES } from "@/lib/templates-data";
+import { TEMPLATES, SITE_URL } from "@/lib/templates-data";
 
-const BASE_URL = "https://elpic.github.io/templates";
+const BASE_URL = SITE_URL;
 
 export const Route = createFileRoute("/sitemap.xml")({
   server: {

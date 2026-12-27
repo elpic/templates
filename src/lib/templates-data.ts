@@ -1,5 +1,5 @@
 export const REPO_URL = "https://github.com/elpic/templates";
-export const SITE_URL = "https://elpic.github.io/templates";
+export const SITE_URL = "https://templates.getbp.dev";
 
 export type TemplateVar = {
   name: string;

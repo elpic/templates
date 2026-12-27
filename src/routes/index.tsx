@@ -12,7 +12,7 @@ import {
   FileCode,
   Boxes,
 } from "lucide-react";
-import { TEMPLATES, REPO_URL } from "@/lib/templates-data";
+import { TEMPLATES, REPO_URL, SITE_URL } from "@/lib/templates-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -30,14 +30,14 @@ export const Route = createFileRoute("/")({
           "Blueprint-rendered templates for containers and CI/CD. Reference them with @github: shorthand and re-render on every change.",
       },
       { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://elpic.github.io/templates/" },
+      { property: "og:url", content: `${SITE_URL}/` },
       { name: "twitter:title", content: "elpic/templates - Blueprint templates" },
       {
         name: "twitter:description",
         content: "Blueprint templates for containers and CI/CD workflows.",
       },
     ],
-    links: [{ rel: "canonical", href: "https://elpic.github.io/templates/" }],
+    links: [{ rel: "canonical", href: `${SITE_URL}/` }],
   }),
   component: Landing,
 });
@@ -111,6 +111,7 @@ function Landing() {
             href={REPO_URL}
             target="_blank"
             rel="noreferrer"
+            aria-label="View elpic/templates on GitHub"
             className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:bg-secondary"
           >
             <Github className="h-4 w-4" />
@@ -449,7 +450,7 @@ function Landing() {
                   </p>
                 </div>
                 <a
-                  href="https://elpic.github.io/actions/"
+                  href="https://actions.getbp.dev/"
                   target="_blank"
                   rel="noreferrer"
                   className="group inline-flex w-fit items-center gap-2 rounded-md bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-all hover:glow-primary"
