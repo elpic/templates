@@ -14,6 +14,13 @@
 - [GitHub Release Publish](https://templates.getbp.dev/templates/actions-github-delivery-github-release): Build and create a GitHub Release with artifacts.
 - [Drift Check](https://templates.getbp.dev/templates/actions-github-drift-check): GitHub Actions PR check that runs `blueprint check` against one or many blueprints via a CHECKS JSON array.
 
+## Guides
+
+- [Guides index](https://templates.getbp.dev/guides): Blueprint template walkthroughs.
+- [Python Dockerfile with uv](https://templates.getbp.dev/guides/python-dockerfile): Multi-stage Python Dockerfile with uv, non-root runtime, and dev variant.
+- [Node.js and TypeScript Dockerfile](https://templates.getbp.dev/guides/node-dockerfile): Multi-stage Node.js/TypeScript Dockerfile with production-only runtime deps.
+- [Prevent drift in CI](https://templates.getbp.dev/guides/prevent-drift-ci): Run blueprint check on pull requests with the Drift Check workflow template.
+
 ## Resources
 
 - [GitHub repository](https://github.com/elpic/templates): Source for every template.

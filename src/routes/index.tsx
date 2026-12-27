@@ -11,8 +11,10 @@ import {
   Zap,
   FileCode,
   Boxes,
+  BookOpen,
 } from "lucide-react";
 import { TEMPLATES, REPO_URL, SITE_URL } from "@/lib/templates-data";
+import { GUIDES } from "@/lib/guides-data";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -120,9 +122,18 @@ function Landing() {
             <span className="text-foreground">templates</span>
           </a>
           <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
-            <a href="#categories" className="transition-colors hover:text-foreground">Categories</a>
-            <a href="#usage" className="transition-colors hover:text-foreground">Usage</a>
-            <a href="#drift" className="transition-colors hover:text-foreground">Drift check</a>
+            <a href="#categories" className="transition-colors hover:text-foreground">
+              Categories
+            </a>
+            <a href="#guides" className="transition-colors hover:text-foreground">
+              Guides
+            </a>
+            <a href="#usage" className="transition-colors hover:text-foreground">
+              Usage
+            </a>
+            <a href="#drift" className="transition-colors hover:text-foreground">
+              Drift check
+            </a>
           </nav>
           <a
             href={REPO_URL}
@@ -153,13 +164,11 @@ function Landing() {
               powered by blueprint
             </a>
             <h1 className="text-balance text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl md:text-7xl">
-              Blueprint templates,{" "}
-              <span className="text-gradient">always in sync.</span>
+              Blueprint templates, <span className="text-gradient">always in sync.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg text-muted-foreground">
-              A curated collection of templates for Dockerfiles and GitHub Actions
-              workflows. Declare versions once, render every file, and detect drift
-              automatically in CI.
+              A curated collection of templates for Dockerfiles and GitHub Actions workflows.
+              Declare versions once, render every file, and detect drift automatically in CI.
             </p>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
               <a
@@ -191,12 +200,15 @@ function Landing() {
                 </span>
               </div>
               <pre className="overflow-x-auto px-5 py-4 font-mono text-[13px] leading-relaxed">
-                <code dangerouslySetInnerHTML={{ __html:
-                  '<span class="text-muted-foreground">$</span> <span class="text-foreground">blueprint render setup.bp \\</span>\n' +
-                  '    <span class="text-muted-foreground">--template</span> <span class="text-primary">@github:elpic/templates@main:containers/python</span> \\\n' +
-                  '    <span class="text-muted-foreground">--output</span> <span class="text-accent">.</span> \\\n' +
-                  '    <span class="text-muted-foreground">--var</span> <span class="text-accent">APP_NAME=myapp</span>'
-                }} />
+                <code
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      '<span class="text-muted-foreground">$</span> <span class="text-foreground">blueprint render setup.bp \\</span>\n' +
+                      '    <span class="text-muted-foreground">--template</span> <span class="text-primary">@github:elpic/templates@main:containers/python</span> \\\n' +
+                      '    <span class="text-muted-foreground">--output</span> <span class="text-accent">.</span> \\\n' +
+                      '    <span class="text-muted-foreground">--var</span> <span class="text-accent">APP_NAME=myapp</span>',
+                  }}
+                />
               </pre>
             </div>
           </div>
@@ -259,7 +271,8 @@ function Landing() {
                     </div>
                     <div>
                       <h3 className="font-mono text-lg font-semibold">
-                        {cat.name}<span className="text-muted-foreground">/</span>
+                        {cat.name}
+                        <span className="text-muted-foreground">/</span>
                       </h3>
                       <p className="text-sm text-muted-foreground">{cat.blurb}</p>
                     </div>
@@ -296,9 +309,7 @@ function Landing() {
         <div className="mx-auto max-w-6xl px-6 py-20">
           <div className="grid items-start gap-10 lg:grid-cols-2">
             <div>
-              <p className="font-mono text-xs uppercase tracking-widest text-primary">
-                / usage
-              </p>
+              <p className="font-mono text-xs uppercase tracking-widest text-primary">/ usage</p>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
                 One blueprint. Every file in lockstep.
               </h2>
@@ -308,15 +319,9 @@ function Landing() {
                   setup.bp
                 </code>{" "}
                 blueprint plus one or more{" "}
-                <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-sm">
-                  .tmpl
-                </code>{" "}
-                files. Variables with defaults can be omitted. Required variables
-                must be passed via{" "}
-                <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-sm">
-                  --var
-                </code>
-                .
+                <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-sm">.tmpl</code>{" "}
+                files. Variables with defaults can be omitted. Required variables must be passed via{" "}
+                <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-sm">--var</code>.
               </p>
               <ul className="mt-6 space-y-3 text-sm">
                 {[
@@ -339,26 +344,76 @@ function Landing() {
             <div className="overflow-hidden rounded-xl border border-border bg-card shadow-2xl shadow-black/40">
               <div className="flex items-center gap-2 border-b border-border bg-secondary/60 px-4 py-2.5">
                 <Terminal className="h-4 w-4 text-muted-foreground" />
-                <span className="font-mono text-xs text-muted-foreground">
-                  render & check
-                </span>
+                <span className="font-mono text-xs text-muted-foreground">render & check</span>
               </div>
               <pre className="overflow-x-auto px-5 py-5 font-mono text-[13px] leading-relaxed">
-                <code dangerouslySetInnerHTML={{ __html:
-                  '<span class="text-muted-foreground"># render the template into your project</span>\n' +
-                  '<span class="text-foreground">blueprint render setup.bp \\</span>\n' +
-                  '  <span class="text-muted-foreground">--template</span> <span class="text-primary">.</span> \\\n' +
-                  '  <span class="text-muted-foreground">--output</span> <span class="text-accent">.</span> \\\n' +
-                  '  <span class="text-muted-foreground">--var</span> <span class="text-accent">APP_NAME=myapp</span>\n' +
-                  '\n' +
-                  '<span class="text-muted-foreground"># check for drift in CI</span>\n' +
-                  '<span class="text-foreground">blueprint check setup.bp \\</span>\n' +
-                  '  <span class="text-muted-foreground">--template</span> <span class="text-primary">.</span> \\\n' +
-                  '  <span class="text-muted-foreground">--against</span> <span class="text-accent">.</span> \\\n' +
-                  '  <span class="text-muted-foreground">--var</span> <span class="text-accent">APP_NAME=myapp</span>'
-                }} />
+                <code
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      '<span class="text-muted-foreground"># render the template into your project</span>\n' +
+                      '<span class="text-foreground">blueprint render setup.bp \\</span>\n' +
+                      '  <span class="text-muted-foreground">--template</span> <span class="text-primary">.</span> \\\n' +
+                      '  <span class="text-muted-foreground">--output</span> <span class="text-accent">.</span> \\\n' +
+                      '  <span class="text-muted-foreground">--var</span> <span class="text-accent">APP_NAME=myapp</span>\n' +
+                      "\n" +
+                      '<span class="text-muted-foreground"># check for drift in CI</span>\n' +
+                      '<span class="text-foreground">blueprint check setup.bp \\</span>\n' +
+                      '  <span class="text-muted-foreground">--template</span> <span class="text-primary">.</span> \\\n' +
+                      '  <span class="text-muted-foreground">--against</span> <span class="text-accent">.</span> \\\n' +
+                      '  <span class="text-muted-foreground">--var</span> <span class="text-accent">APP_NAME=myapp</span>',
+                  }}
+                />
               </pre>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Guides */}
+      <section id="guides" className="border-t border-border/60">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
+              <p className="font-mono text-xs uppercase tracking-widest text-primary">/ guides</p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+                Walkthroughs for shipping with templates.
+              </h2>
+              <p className="mt-4 text-muted-foreground">
+                Step-by-step guides for multi-stage Dockerfiles and keeping rendered files in sync
+                on every pull request.
+              </p>
+            </div>
+            <a
+              href="/guides"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+            >
+              All guides <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {GUIDES.map((guide) => (
+              <Link
+                key={guide.slug}
+                to="/guides/$slug"
+                params={{ slug: guide.slug }}
+                className="group flex flex-col rounded-xl border border-border bg-card p-6 transition-colors hover:border-primary/40"
+              >
+                <span className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-widest text-primary">
+                  <BookOpen className="h-3.5 w-3.5" /> guide
+                </span>
+                <h3 className="mt-3 text-lg font-semibold leading-snug tracking-tight text-foreground">
+                  {guide.title}
+                </h3>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
+                  {guide.description}
+                </p>
+                <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground">
+                  Read guide
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>
@@ -385,9 +440,8 @@ function Landing() {
             <code className="rounded bg-secondary px-1.5 py-0.5 font-mono text-sm">
               blueprint check
             </code>
-            , fails the build if rendered files have drifted, and posts a comment
-            explaining what changed and how to fix it. The comment auto-removes
-            when drift is resolved.
+            , fails the build if rendered files have drifted, and posts a comment explaining what
+            changed and how to fix it. The comment auto-removes when drift is resolved.
           </p>
         </div>
       </section>
@@ -399,8 +453,8 @@ function Landing() {
             Render the first one in under a minute.
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-muted-foreground">
-            Install blueprint, copy a template, and render. Every variable has a
-            sensible default, only required ones need a flag.
+            Install blueprint, copy a template, and render. Every variable has a sensible default,
+            only required ones need a flag.
           </p>
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a
@@ -423,7 +477,10 @@ function Landing() {
           <div className="grid gap-5 md:grid-cols-2">
             {/* blueprint */}
             <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 sm:p-10">
-              <div className="absolute top-0 right-1/4 h-40 w-40 rounded-full bg-primary/5 blur-3xl" aria-hidden />
+              <div
+                className="absolute top-0 right-1/4 h-40 w-40 rounded-full bg-primary/5 blur-3xl"
+                aria-hidden
+              />
               <div className="relative flex flex-col gap-6">
                 <div className="mb-1 inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 font-mono text-xs text-primary">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -452,7 +509,10 @@ function Landing() {
 
             {/* actions */}
             <div className="relative overflow-hidden rounded-2xl border border-border bg-card p-8 sm:p-10">
-              <div className="absolute top-0 right-1/4 h-40 w-40 rounded-full bg-primary/5 blur-3xl" aria-hidden />
+              <div
+                className="absolute top-0 right-1/4 h-40 w-40 rounded-full bg-primary/5 blur-3xl"
+                aria-hidden
+              />
               <div className="relative flex flex-col gap-6">
                 <div className="mb-1 inline-flex w-fit items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1 font-mono text-xs text-primary">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -463,7 +523,8 @@ function Landing() {
                     <span className="text-gradient">actions</span> workflows
                   </h3>
                   <p className="mt-3 text-muted-foreground">
-                    Reusable GitHub Actions composite steps and workflow templates. Integrate, deliver, and publish with zero boilerplate.
+                    Reusable GitHub Actions composite steps and workflow templates. Integrate,
+                    deliver, and publish with zero boilerplate.
                   </p>
                 </div>
                 <a
@@ -485,6 +546,9 @@ function Landing() {
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row">
           <p className="font-mono">elpic/templates · MIT licensed</p>
           <div className="flex items-center gap-5">
+            <a href="/guides" className="transition-colors hover:text-foreground">
+              Guides
+            </a>
             <a
               href="https://getbp.dev"
               target="_blank"

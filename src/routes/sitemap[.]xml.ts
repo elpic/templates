@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { TEMPLATES, SITE_URL } from "@/lib/templates-data";
+import { GUIDES } from "@/lib/guides-data";
 
 const BASE_URL = SITE_URL;
 
@@ -10,6 +11,12 @@ export const Route = createFileRoute("/sitemap.xml")({
       GET: async () => {
         const entries = [
           { path: "/", changefreq: "weekly", priority: "1.0" },
+          { path: "/guides", changefreq: "monthly", priority: "0.8" },
+          ...GUIDES.map((g) => ({
+            path: `/guides/${g.slug}`,
+            changefreq: "monthly",
+            priority: "0.8",
+          })),
           ...TEMPLATES.map((t) => ({
             path: `/templates/${t.slug}`,
             changefreq: "monthly",

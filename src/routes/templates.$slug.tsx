@@ -1,5 +1,14 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight, Github, Boxes, Check, Minus, FileCode } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Github,
+  Boxes,
+  Check,
+  Minus,
+  FileCode,
+} from "lucide-react";
 import {
   TEMPLATES,
   REPO_URL,
@@ -10,6 +19,8 @@ import {
   type TemplateDef,
   type TemplateVar,
 } from "@/lib/templates-data";
+import { templateFaq } from "@/lib/template-faq";
+import { GUIDE_BY_TEMPLATE, getGuide } from "@/lib/guides-data";
 
 export const Route = createFileRoute("/templates/$slug")({
   loader: ({ params }) => {
@@ -63,6 +74,14 @@ export const Route = createFileRoute("/templates/$slug")({
                   { "@type": "ListItem", position: 2, name: t.name, item: url },
                 ],
               },
+              {
+                "@type": "FAQPage",
+                mainEntity: templateFaq(t).map((item) => ({
+                  "@type": "Question",
+                  name: item.q,
+                  acceptedAnswer: { "@type": "Answer", text: item.a },
+                })),
+              },
             ],
           }),
         },
@@ -92,6 +111,8 @@ function TemplatePage() {
   const { template } = Route.useLoaderData() as { template: TemplateDef };
   const { prev, next } = neighbors(template.slug);
   const shorthand = templateShorthand(template);
+  const faq = templateFaq(template);
+  const relatedGuide = getGuide(GUIDE_BY_TEMPLATE[template.slug] ?? "");
 
   const requiredVars = template.vars.filter((v) => v.required);
   const outputDir = template.category === "actions" ? ".github/workflows" : ".";
@@ -100,8 +121,7 @@ function TemplatePage() {
     `  --template ${shorthand} \\`,
     `  --output ${outputDir} \\`,
     ...requiredVars.map(
-      (v, i) =>
-        `  --var ${v.name}=<value>${i === requiredVars.length - 1 ? "" : " \\"}`,
+      (v, i) => `  --var ${v.name}=<value>${i === requiredVars.length - 1 ? "" : " \\"}`,
     ),
   ];
   if (requiredVars.length === 0) {
@@ -141,10 +161,18 @@ function TemplatePage() {
     `template ${shorthand}`,
   ];
   if (reqLines.length > 0) {
-    bpSections.push("", "# ── Required ──────────────────────────────────────────────", ...reqLines);
+    bpSections.push(
+      "",
+      "# ── Required ──────────────────────────────────────────────",
+      ...reqLines,
+    );
   }
   if (optLines.length > 0) {
-    bpSections.push("", "# ── Optional overrides (uncomment to change) ──────────────", ...optLines);
+    bpSections.push(
+      "",
+      "# ── Optional overrides (uncomment to change) ──────────────",
+      ...optLines,
+    );
   }
   const bpFile = bpSections.join("\n");
 
@@ -194,9 +222,7 @@ function TemplatePage() {
         <h1 className="mt-4 text-balance text-4xl font-semibold tracking-tight sm:text-5xl">
           {template.name}
         </h1>
-        <p className="mt-3 text-pretty text-lg text-muted-foreground">
-          {template.tagline}
-        </p>
+        <p className="mt-3 text-pretty text-lg text-muted-foreground">{template.tagline}</p>
         <p className="mt-4 text-foreground/85">{template.description}</p>
         {template.blurb ? (
           <p className="mt-3 text-sm text-muted-foreground">{template.blurb}</p>
@@ -210,8 +236,8 @@ function TemplatePage() {
         <section className="mt-10">
           <h2 className="font-mono text-sm uppercase tracking-widest text-primary">/ usage</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            Two ways to use this template: render it directly from the CLI, or reference it
-            from a blueprint file in your repo.
+            Two ways to use this template: render it directly from the CLI, or reference it from a
+            blueprint file in your repo.
           </p>
 
           <h3 className="mt-6 font-mono text-xs uppercase tracking-wider text-muted-foreground">
@@ -272,9 +298,7 @@ function TemplatePage() {
         <section className="mt-12">
           <h2 className="font-mono text-sm uppercase tracking-widest text-primary">/ variables</h2>
           {template.vars.length === 0 ? (
-            <p className="mt-3 text-sm text-muted-foreground">
-              This template takes no variables.
-            </p>
+            <p className="mt-3 text-sm text-muted-foreground">This template takes no variables.</p>
           ) : (
             <div className="mt-3 overflow-hidden rounded-xl border border-border bg-card">
               <table className="w-full text-left text-sm">
@@ -290,9 +314,7 @@ function TemplatePage() {
                     <tr key={v.name} className="border-b border-border/60 align-top last:border-0">
                       <td className="px-4 py-3">
                         <div className="font-mono text-foreground">{v.name}</div>
-                        <div className="mt-1 text-xs text-muted-foreground">
-                          {v.description}
-                        </div>
+                        <div className="mt-1 text-xs text-muted-foreground">{v.description}</div>
                       </td>
                       <td className="px-4 py-3">
                         {v.required ? (
@@ -322,6 +344,41 @@ function TemplatePage() {
           )}
         </section>
 
+        {/* FAQ */}
+        <section className="mt-12">
+          <h2 className="font-mono text-sm uppercase tracking-widest text-primary">/ faq</h2>
+          <div className="mt-3 space-y-3">
+            {faq.map((item) => (
+              <div key={item.q} className="rounded-xl border border-border bg-card p-5">
+                <h3 className="text-sm font-medium text-foreground">{item.q}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Related guide */}
+        {relatedGuide ? (
+          <section className="mt-12">
+            <h2 className="font-mono text-sm uppercase tracking-widest text-primary">/ guide</h2>
+            <Link
+              to="/guides/$slug"
+              params={{ slug: relatedGuide.slug }}
+              className="group mt-3 flex items-start justify-between gap-3 rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40"
+            >
+              <div>
+                <div className="flex items-center gap-2 text-sm font-medium">
+                  <BookOpen className="h-4 w-4 text-primary" /> {relatedGuide.title}
+                </div>
+                <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">
+                  {relatedGuide.description}
+                </p>
+              </div>
+              <ArrowRight className="mt-0.5 h-4 w-4 flex-none text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary" />
+            </Link>
+          </section>
+        ) : null}
+
         {/* Links */}
         <section className="mt-12 grid gap-3 sm:grid-cols-2">
           <a
@@ -333,9 +390,7 @@ function TemplatePage() {
             <div className="flex items-center gap-2 text-sm font-medium">
               <Github className="h-4 w-4" /> Source on GitHub
             </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              View setup.bp and the full README.
-            </p>
+            <p className="mt-1 text-xs text-muted-foreground">View setup.bp and the full README.</p>
           </a>
           <a
             href={`${REPO_URL}#readme`}
@@ -389,14 +444,19 @@ function TemplatePage() {
       <footer className="border-t border-border/60">
         <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-3 px-6 py-8 text-sm text-muted-foreground sm:flex-row">
           <p className="font-mono">elpic/templates · MIT licensed</p>
-          <a
-            href={REPO_URL}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
-          >
-            github.com/elpic/templates <ArrowRight className="h-3.5 w-3.5" />
-          </a>
+          <div className="flex items-center gap-5">
+            <a href="/guides" className="transition-colors hover:text-foreground">
+              Guides
+            </a>
+            <a
+              href={REPO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 transition-colors hover:text-foreground"
+            >
+              github.com/elpic/templates <ArrowRight className="h-3.5 w-3.5" />
+            </a>
+          </div>
         </div>
       </footer>
     </div>
