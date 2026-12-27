@@ -77,7 +77,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "google-site-verification", content: "360yZAeos4yLugqbNrqcum7E3jMLXVLYeleKE-TOkiY" },
       { property: "og:type", content: "website" },
       { property: "og:site_name", content: "elpic/templates" },
+      { property: "og:image", content: "https://templates.getbp.dev/og-image.png" },
+      { property: "og:image:width", content: "1200" },
+      { property: "og:image:height", content: "630" },
+      {
+        property: "og:image:alt",
+        content: "elpic/templates — Blueprint templates, always in sync",
+      },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://templates.getbp.dev/og-image.png" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
