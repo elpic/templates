@@ -2,6 +2,8 @@
 
 A collection of reusable templates for containers and CI/CD workflows, rendered with [blueprint](https://github.com/elpic/blueprint).
 
+Live catalog: **https://templates.getbp.dev** · GitHub Actions: **https://actions.getbp.dev**
+
 ## How it works
 
 Each template folder contains a `setup.bp` blueprint that declares versions and variables, plus one or more template files. You render them with blueprint to produce the final file:
