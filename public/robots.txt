@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
-Sitemap: https://templates.getbp.dev/sitemap.xml
+Sitemap: https://templates.getbp.dev/sitemap-urls.xml
 # LLM documentation: https://templates.getbp.dev/llms.txt

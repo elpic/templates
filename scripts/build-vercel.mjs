@@ -51,6 +51,13 @@ try {
   await waitForServer();
   await capture("/", join(OUT, "index.html"));
   const sitemap = await capture("/sitemap.xml", join(OUT, "sitemap.xml"));
+  // Search Console cached an HTTP error for /sitemap.xml; serve the same
+  // urlset at a fresh path plus a sitemap index that points at it.
+  writeFileSync(join(OUT, "sitemap-urls.xml"), sitemap);
+  writeFileSync(
+    join(OUT, "sitemap-index.xml"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <sitemap>\n    <loc>https://templates.getbp.dev/sitemap-urls.xml</loc>\n  </sitemap>\n</sitemapindex>\n`,
+  );
 
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
   for (const loc of locs) {
