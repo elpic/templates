@@ -38,6 +38,23 @@ export const Route = createFileRoute("/")({
       },
     ],
     links: [{ rel: "canonical", href: `${SITE_URL}/` }],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "ItemList",
+          name: "elpic/templates",
+          numberOfItems: TEMPLATES.length,
+          itemListElement: TEMPLATES.map((t, i) => ({
+            "@type": "ListItem",
+            position: i + 1,
+            url: `${SITE_URL}/templates/${t.slug}`,
+            name: t.name,
+          })),
+        }),
+      },
+    ],
   }),
   component: Landing,
 });
@@ -360,7 +377,7 @@ function Landing() {
             <Link
               to="/templates/$slug"
               params={{ slug: "actions-github-drift-check" }}
-              className="text-primary hover:underline"
+              className="text-primary underline underline-offset-2 hover:no-underline"
             >
               actions/github/drift-check
             </Link>{" "}

@@ -35,6 +35,38 @@ export const Route = createFileRoute("/templates/$slug")({
         { name: "twitter:description", content: desc },
       ],
       links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@graph": [
+              {
+                "@type": "TechArticle",
+                headline: title,
+                description: desc,
+                url,
+                mainEntityOfPage: url,
+                isPartOf: { "@type": "WebSite", name: "elpic/templates", url: `${SITE_URL}/` },
+                about: {
+                  "@type": "SoftwareSourceCode",
+                  name: t.name,
+                  description: t.tagline,
+                  codeRepository: REPO_URL,
+                  programmingLanguage: t.category === "containers" ? "Dockerfile" : "YAML",
+                },
+              },
+              {
+                "@type": "BreadcrumbList",
+                itemListElement: [
+                  { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+                  { "@type": "ListItem", position: 2, name: t.name, item: url },
+                ],
+              },
+            ],
+          }),
+        },
+      ],
     };
   },
   notFoundComponent: () => (
