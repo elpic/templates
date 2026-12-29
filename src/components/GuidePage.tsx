@@ -147,6 +147,27 @@ export function GuidesIndex() {
           ))}
         </div>
 
+        <section className="mt-12">
+          <h2 className="text-2xl font-semibold tracking-tight">How to use these guides</h2>
+          <p className="mt-4 leading-relaxed text-foreground/85">
+            Each guide starts with a copy-ready{" "}
+            <span className="font-mono text-sm text-foreground">blueprint render</span> command that
+            pulls a template with the{" "}
+            <span className="font-mono text-sm text-foreground">@github:</span> shorthand and writes
+            the result into your repository. Install the Blueprint CLI first, then keep the
+            generated files and <span className="font-mono text-sm text-foreground">setup.bp</span>{" "}
+            beside each other so every change is rendered from one blueprint instead of hand-edited.
+          </p>
+          <p className="mt-4 leading-relaxed text-foreground/85">
+            After a template is in place, add{" "}
+            <span className="font-mono text-sm text-foreground">blueprint check</span> locally or
+            the Drift Check workflow in CI. When a version or setting changes, edit{" "}
+            <span className="font-mono text-sm text-foreground">setup.bp</span>, re-render, and
+            commit the refreshed Dockerfile or workflow. The guides link to the matching template
+            page and the related elpic/actions steps for each step.
+          </p>
+        </section>
+
         <div className="mt-12 rounded-xl border border-border bg-card p-6">
           <h2 className="text-lg font-semibold">Pair templates with reusable actions</h2>
           <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
