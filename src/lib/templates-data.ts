@@ -14,6 +14,8 @@ export type TemplateDef = {
   category: "containers" | "actions";
   subcategory: string | null;
   name: string;
+  /** Optional SEO title when the default `${name} — elpic/templates` is too short. */
+  metaTitle?: string;
   tagline: string;
   description: string;
   blurb: string;
@@ -57,7 +59,7 @@ export const TEMPLATES: TemplateDef[] = [
     name: "TypeScript Container",
     tagline: "Multi-stage production + dev Dockerfiles for Node.js / TypeScript",
     description:
-      "Production-grade two-stage Dockerfile and a dev variant for Node.js/TypeScript projects, rendered from a single blueprint that drives Node version and runtime command.",
+      "Two-stage production Dockerfile and dev variant for Node.js/TypeScript projects, driven by one blueprint for the Node version and runtime command.",
     blurb:
       "Two-stage prod image with non-root user, BuildKit cache mounts, mise-managed Node, and a wrapper entrypoint that handles pre-start tasks.",
     files: [
@@ -169,7 +171,7 @@ export const TEMPLATES: TemplateDef[] = [
     name: "Python Package Publish",
     tagline: "Build and publish Python packages to PyPI, GitHub Packages, or JFrog",
     description:
-      "GitHub Actions workflow that builds and publishes Python packages to PyPI (Trusted Publishing / OIDC), GitHub Packages, or JFrog Artifactory, auto-versioned by Release Please on every push to main.",
+      "GitHub Actions workflow that builds and publishes Python packages to PyPI via Trusted Publishing, GitHub Packages, or JFrog, auto-versioned with Release Please.",
     blurb:
       "Delegates build and publish to elpic/actions/delivery/python composite actions. Switch registries with a single REGISTRY variable.",
     files: [
@@ -220,9 +222,10 @@ export const TEMPLATES: TemplateDef[] = [
     category: "actions",
     subcategory: "github",
     name: "Drift Check",
+    metaTitle: "Drift Check — Blueprint drift check | elpic/templates",
     tagline: "Detect drift between templates and their rendered files on every PR",
     description:
-      "GitHub Actions workflow that runs `blueprint check` on every PR to detect drift between templates and their rendered output files. Supports checking multiple blueprints in a single workflow via the CHECKS JSON array.",
+      "GitHub Actions workflow that runs blueprint check on pull requests to detect drift between templates and rendered files, with multiple checks per workflow.",
     blurb:
       "Delegates to elpic/actions/github/drift-check composite action — no inline checkout, install, or comment management. One workflow can check many blueprints at once.",
     files: [

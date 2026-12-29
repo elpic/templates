@@ -31,7 +31,7 @@ export const Route = createFileRoute("/templates/$slug")({
   head: ({ loaderData }) => {
     const t = loaderData?.template;
     if (!t) return {};
-    const title = `${t.name} — elpic/templates`;
+    const title = t.metaTitle ?? `${t.name} — elpic/templates`;
     const desc = t.description;
     const url = `${SITE_URL}/templates/${t.slug}`;
     return {
