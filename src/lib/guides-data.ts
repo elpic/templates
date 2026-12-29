@@ -245,7 +245,7 @@ var PORT 3000`,
     title: "Keep generated files in sync in CI with blueprint check",
     metaTitle: "Prevent generated-file drift in CI with blueprint check",
     description:
-      "Detect drift between setup.bp templates and rendered Dockerfiles or workflows on every pull request using blueprint check and the Drift Check GitHub Actions template.",
+      "Detect drift between setup.bp templates and rendered Dockerfiles or workflows on every pull request with blueprint check and the Drift Check action.",
     intro:
       "Rendered files drift when someone edits a generated Dockerfile or workflow by hand instead of changing setup.bp. blueprint check compares template output with the committed files, and the Drift Check workflow runs that check on every pull request.",
     updated: "2026-12-27",
