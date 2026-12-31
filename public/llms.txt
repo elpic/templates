@@ -10,6 +10,7 @@
 - [Go Integration](https://templates.getbp.dev/templates/actions-github-integration-go): PR integration workflow for Go projects.
 - [Node Integration](https://templates.getbp.dev/templates/actions-github-integration-node): PR integration workflow for Node.js / TypeScript.
 - [Python Integration](https://templates.getbp.dev/templates/actions-github-integration-python): PR integration workflow for Python.
+- [Tauri Integration](https://templates.getbp.dev/templates/actions-github-integration-tauri): PR integration workflow for Tauri apps with Node.js, Rust, and Tauri system dependencies.
 - [Python Package Publish](https://templates.getbp.dev/templates/actions-github-delivery-python): Build and publish Python packages to PyPI, GitHub Packages, or JFrog Artifactory.
 - [Docker Publish](https://templates.getbp.dev/templates/actions-github-delivery-docker): Build and push a Docker image to a container registry with generated OCI tags.
 - [GitHub Release Publish](https://templates.getbp.dev/templates/actions-github-delivery-github-release): Build and create a GitHub Release with artifacts.
