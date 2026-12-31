@@ -28,7 +28,8 @@ blueprint check setup.bp --template Dockerfile.tmpl --against Dockerfile --var A
 
 | Template | Description |
 |----------|-------------|
-| [`containers/python/`](containers/python/) | Python multi-stage production + dev Dockerfiles |
+| [`containers/python/`](containers/python/) | Python multi-stage Dockerfile — `local` target for compose, `release` target by default |
+| [`containers/typescript/`](containers/typescript/) | TypeScript/Node.js multi-stage Dockerfile — `local` target for compose, `release` target by default |
 
 ### GitHub Actions
 

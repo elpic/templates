@@ -7,7 +7,8 @@ set -e
 # Dependencies            #
 ###########################
 
-# Always sync dependencies — npm cache makes this near-instant when nothing changed.
+# node_modules is a volume in compose; sync on start so it always matches the
+# mounted code and lockfile. npm cache makes this near-instant when unchanged.
 echo 'Installing dependencies'
 npm install
 
