@@ -1,0 +1,28 @@
+# elpic/templates
+
+> Reusable blueprint templates for containers and CI/CD workflows. Render production-ready Dockerfiles and GitHub Actions from a single setup.bp.
+
+## Pages
+
+- [Home](https://templates.getbp.dev/): Overview of all blueprint templates, categories, and the render command.
+- [Python Container](https://templates.getbp.dev/templates/containers-python): Single multi-stage Dockerfile with local (compose) and release targets for Python.
+- [TypeScript Container](https://templates.getbp.dev/templates/containers-typescript): Single multi-stage Dockerfile with local (compose) and release targets for Node.js / TypeScript.
+- [Go Integration](https://templates.getbp.dev/templates/actions-github-integration-go): PR integration workflow for Go projects.
+- [Node Integration](https://templates.getbp.dev/templates/actions-github-integration-node): PR integration workflow for Node.js / TypeScript.
+- [Python Integration](https://templates.getbp.dev/templates/actions-github-integration-python): PR integration workflow for Python.
+- [Python Package Publish](https://templates.getbp.dev/templates/actions-github-delivery-python): Build and publish Python packages to PyPI, GitHub Packages, or JFrog Artifactory.
+- [GitHub Release Publish](https://templates.getbp.dev/templates/actions-github-delivery-github-release): Build and create a GitHub Release with artifacts.
+- [Drift Check](https://templates.getbp.dev/templates/actions-github-drift-check): GitHub Actions PR check that runs `blueprint check` against one or many blueprints via a CHECKS JSON array.
+
+## Guides
+
+- [Guides index](https://templates.getbp.dev/guides): Blueprint template walkthroughs.
+- [Python Dockerfile with uv](https://templates.getbp.dev/guides/python-dockerfile): Multi-stage Python Dockerfile with uv, non-root release stage, and local compose target.
+- [Node.js and TypeScript Dockerfile](https://templates.getbp.dev/guides/node-dockerfile): Multi-stage Node.js/TypeScript Dockerfile with local compose target and production-only release deps.
+- [Prevent drift in CI](https://templates.getbp.dev/guides/prevent-drift-ci): Run blueprint check on pull requests with the Drift Check workflow template.
+
+## Resources
+
+- [GitHub repository](https://github.com/elpic/templates): Source for every template.
+- [Blueprint](https://getbp.dev/): The CLI that renders and checks these templates.
+- [elpic/actions](https://actions.getbp.dev/): Reusable GitHub Actions.

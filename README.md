@@ -42,6 +42,17 @@ blueprint check setup.bp --template Dockerfile.tmpl --against Dockerfile --var A
 | [`actions/github/delivery/github-release/`](actions/github/delivery/github-release/) | GitHub Release — build and create a release with artifacts and release notes |
 | [`actions/github/drift-check/`](actions/github/drift-check/) | PR drift check — detects when rendered files are out of sync. Supports multiple blueprints per workflow. |
 
+## Site
+
+The template catalog at **https://templates.getbp.dev** lives in this repository (site at the root) and deploys from `main`. Build it locally with:
+
+```bash
+bun install --frozen-lockfile
+bun run build:vercel
+```
+
+The GitHub Pages mirror is deployed from `main` via `.github/workflows/pages.yml`.
+
 ## Requirements
 
 - [blueprint](https://github.com/elpic/blueprint) — `curl -fsSL https://install.getbp.dev | sh`
