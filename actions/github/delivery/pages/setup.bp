@@ -1,0 +1,28 @@
+# GitHub Actions — GitHub Pages publish workflow blueprint
+#
+# Render into your project:
+#   blueprint render setup.bp --template . --output .github/workflows \
+#     --var BUILD_COMMAND="bun run build"
+#
+# Check drift:
+#   blueprint check setup.bp --template . --against .github/workflows \
+#     --var BUILD_COMMAND="bun run build"
+#
+# Override any default at render time with --var, e.g.:
+#   blueprint render setup.bp --template . --output .github/workflows \
+#     --var BUILD_COMMAND="npm run build" \
+#     --var SETUP_COMMAND="npm ci" \
+#     --var OUTPUT_DIRECTORY=dist \
+#     --var BASE_PATH=/my-site
+
+# ── Required ──────────────────────────────────────────────────────────────────
+var BUILD_COMMAND             # command that builds the static site (e.g. bun run build)
+
+# ── Optional overrides ────────────────────────────────────────────────────────
+# var MAIN_BRANCH main          # default: main
+# var SETUP_COMMAND ""          # command before build (e.g. npm ci, bun install --frozen-lockfile)
+# var OUTPUT_DIRECTORY dist     # directory containing the built static files
+# var BASE_PATH ""              # base path; empty derives /<repo-name> automatically
+# var RUNNER ubuntu-latest      # default: ubuntu-latest
+# var TIMEOUT_MINUTES 10        # job timeout (minutes)
+# var ACTIONS_VERSION v2        # default: v2 — version of elpic/actions composite actions

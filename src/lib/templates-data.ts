@@ -231,6 +231,63 @@ export const TEMPLATES: TemplateDef[] = [
     ],
   },
   {
+    slug: "actions-github-delivery-docker",
+    path: "actions/github/delivery/docker",
+    category: "actions",
+    subcategory: "github",
+    name: "Docker Publish",
+    tagline: "Build and push a Docker image to a container registry",
+    description:
+      "GitHub Actions workflow that logs in to a container registry, builds a Dockerfile, and pushes the image with generated OCI tags on every push to main.",
+    blurb:
+      "Delegates login to docker/login-action and build/push to elpic/actions/delivery/docker/publish. Works with GHCR by default; override the login variables for Docker Hub or other registries.",
+    files: [
+      { name: "publish.yml.tmpl", purpose: "Workflow template" },
+      { name: "setup.bp", purpose: "Blueprint declaring variables" },
+    ],
+    vars: [
+      { name: "APP_NAME", required: true, default: null, description: "Application/image name; used in image tags" },
+      { name: "REGISTRY", required: true, default: null, description: "Image registry prefix including namespace (e.g. ghcr.io/myorg)" },
+      { name: "MAIN_BRANCH", required: false, default: "main", description: "Branch that triggers publishing" },
+      { name: "LOGIN_REGISTRY", required: false, default: "ghcr.io", description: "Registry host passed to docker/login-action (ghcr.io, docker.io)" },
+      { name: "REGISTRY_USERNAME", required: false, default: "${{ github.actor }}", description: "Registry login username" },
+      { name: "REGISTRY_PASSWORD", required: false, default: "${{ secrets.GITHUB_TOKEN }}", description: "Registry login token/password" },
+      { name: "DOCKERFILE", required: false, default: "Dockerfile", description: "Path to the Dockerfile" },
+      { name: "BUILD_CONTEXT", required: false, default: ".", description: "Docker build context directory" },
+      { name: "BUILD_TASK", required: false, default: null, description: "Optional mise task to run before the image build" },
+      { name: "ADDITIONAL_TAGS", required: false, default: null, description: "Comma-separated extra image tags (e.g. v1.0.0,stable)" },
+      { name: "RUNNER", required: false, default: "ubuntu-latest", description: "GitHub Actions runner image" },
+      { name: "TIMEOUT_MINUTES", required: false, default: "10", description: "Job timeout" },
+      { name: "ACTIONS_VERSION", required: false, default: "v2", description: "Version of elpic/actions composite actions" },
+    ],
+  },
+  {
+    slug: "actions-github-delivery-pages",
+    path: "actions/github/delivery/pages",
+    category: "actions",
+    subcategory: "github",
+    name: "GitHub Pages Publish",
+    tagline: "Build a static site and deploy it to GitHub Pages",
+    description:
+      "GitHub Actions workflow that builds a static site and deploys it to GitHub Pages on every push to main, with automatic base path derivation for project sites.",
+    blurb:
+      "Delegates checkout, Pages configuration, setup, build, artifact upload, and deployment to elpic/actions/delivery/pages/publish.",
+    files: [
+      { name: "publish.yml.tmpl", purpose: "Workflow template" },
+      { name: "setup.bp", purpose: "Blueprint declaring variables" },
+    ],
+    vars: [
+      { name: "BUILD_COMMAND", required: true, default: null, description: "Command that builds the static site (e.g. bun run build)" },
+      { name: "MAIN_BRANCH", required: false, default: "main", description: "Branch that triggers deployment" },
+      { name: "SETUP_COMMAND", required: false, default: null, description: "Command to run before the build (e.g. npm ci, bun install --frozen-lockfile)" },
+      { name: "OUTPUT_DIRECTORY", required: false, default: "dist", description: "Directory containing the built static files" },
+      { name: "BASE_PATH", required: false, default: null, description: "Base path override; empty derives /<repo-name>" },
+      { name: "RUNNER", required: false, default: "ubuntu-latest", description: "GitHub Actions runner image" },
+      { name: "TIMEOUT_MINUTES", required: false, default: "10", description: "Job timeout" },
+      { name: "ACTIONS_VERSION", required: false, default: "v2", description: "Version of elpic/actions composite actions" },
+    ],
+  },
+  {
     slug: "actions-github-drift-check",
     path: "actions/github/drift-check",
     category: "actions",

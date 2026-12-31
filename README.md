@@ -39,7 +39,9 @@ blueprint check setup.bp --template Dockerfile.tmpl --against Dockerfile --var A
 | [`actions/github/integration/node/`](actions/github/integration/node/) | Node.js PR integration — tests, lint, build, integration tests, security |
 | [`actions/github/integration/python/`](actions/github/integration/python/) | Python PR integration — tests, lint, integration tests, security |
 | [`actions/github/delivery/python/`](actions/github/delivery/python/) | Python package publish — build and publish to PyPI, GitHub Packages, or JFrog |
+| [`actions/github/delivery/docker/`](actions/github/delivery/docker/) | Docker publish — build and push an image to GHCR, Docker Hub, or another registry with generated OCI tags |
 | [`actions/github/delivery/github-release/`](actions/github/delivery/github-release/) | GitHub Release — build and create a release with artifacts and release notes |
+| [`actions/github/delivery/pages/`](actions/github/delivery/pages/) | GitHub Pages publish — build a static site and deploy it to GitHub Pages |
 | [`actions/github/drift-check/`](actions/github/drift-check/) | PR drift check — detects when rendered files are out of sync. Supports multiple blueprints per workflow. |
 
 ## Site
