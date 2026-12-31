@@ -7,6 +7,8 @@ set -e
 # Dependencies            #
 ###########################
 
+# /venv is a volume in compose; sync on start so it always matches the
+# mounted code and lockfile.
 echo 'Installing dependencies'
 uv sync
 

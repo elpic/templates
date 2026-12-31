@@ -3,6 +3,12 @@
 # Render all templates into current directory:
 #   blueprint render setup.bp --template . --output . --var APP_NAME=myapp
 #
+# Build the local target (for docker compose):
+#   docker build --target local -t myapp:local .
+#
+# Build the release image (release is the last stage, so no --target needed):
+#   docker build -t myapp:latest .
+#
 # Check drift:
 #   blueprint check setup.bp --template . --against . --var APP_NAME=myapp
 #
@@ -23,8 +29,9 @@ var NODE_VERSION 22.14.0     # Node.js version — also used by mise
 # var REGISTRY docker.io       # default: docker.io
 # var PORT 3000                # default: 3000
 # var WORKDIR /app             # default: /app
-# var CMD node dist/index.js   # default: node dist/index.js
-# var PRE_START "npm run migrate && npx prisma generate"  # default: none — runs before CMD (production)
+# var CMD "node dist/server.js"  # default: node dist/index.js — release command
+# var CMD_LOCAL "npx tsx watch src/server.ts"  # default: npx tsx watch src/index.ts — local command
+# var PRE_START "npm run migrate && npx prisma generate"  # default: none — runs before CMD (release)
 # var PRE_START_LOCAL "npx prisma db seed"                # default: none — runs before CMD (local)
 #
 # # Healthcheck — tune these for your app's startup time and reliability needs

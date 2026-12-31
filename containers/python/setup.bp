@@ -3,6 +3,12 @@
 # Render all templates into current directory:
 #   blueprint render setup.bp --template . --output . --var APP_NAME=myapp
 #
+# Build the local target (for docker compose):
+#   docker build --target local -t myapp:local .
+#
+# Build the release image (release is the last stage, so no --target needed):
+#   docker build -t myapp:latest .
+#
 # Check drift:
 #   blueprint check setup.bp --template . --against . --var APP_NAME=myapp
 #
@@ -24,8 +30,9 @@ var PYTHON_VERSION 3.12.3     # Python version — also used by mise
 # var PORT 8000                # default: 8000
 # var WORKDIR /app             # default: /app
 # var UV_VERSION latest        # default: latest
-# var CMD python -m myapp      # default: python -m <APP_NAME> — override for gunicorn/uvicorn
-# var PRE_START "python manage.py migrate"  # default: none — runs before CMD (production)
+# var CMD "gunicorn myapp.wsgi"  # default: python -m <APP_NAME> — release command
+# var CMD_LOCAL "python -m myapp --reload"  # default: CMD — local command
+# var PRE_START "python manage.py migrate"  # default: none — runs before CMD (release)
 # var PRE_START_LOCAL "python manage.py seed_data"  # default: none — runs before CMD (local)
 #
 # # Healthcheck — tune these for your app's startup time and reliability needs

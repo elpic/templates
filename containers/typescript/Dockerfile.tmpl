@@ -12,22 +12,63 @@ ARG REGISTRY={{ default "REGISTRY" "docker.io" }}
 ARG WORKDIR={{ default "WORKDIR" "/app" }}
 
 ###########################
-# Stage 1: build          #
+# Base                    #
 ###########################
 
-FROM ${REGISTRY}/node:${NODE_VERSION}-slim AS build
+FROM ${REGISTRY}/node:${NODE_VERSION}-slim AS base
 
 ARG WORKDIR
 
 LABEL maintainer="{{ var "APP_NAME" }}"
 
-# Install build-only system packages — not present in the final image
+# Runtime system packages — present in local, builder, and release
+{{ if ne (packages "" "runtime") "" }}
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    {{ packages "" "runtime" }} \
+    && rm -rf /var/lib/apt/lists/*
+{{ end }}
+
+WORKDIR ${WORKDIR}
+
+EXPOSE {{ default "PORT" "3000" }}
+
+###########################
+# Local (compose)         #
+###########################
+
+# Code and node_modules are volumes; local-entrypoint.sh syncs deps and runs
+# pre-start hooks on start. Build with --target local (docker compose build).
+FROM base AS local
+
+# Build-stage system packages — available for compiling native deps in dev
+{{ if ne (packages "" "build") "" }}
 RUN apt-get update && apt-get install -y --no-install-recommends \
     {{ packages "" "build" }} \
     && rm -rf /var/lib/apt/lists/*
+{{ end }}
 
-# Set working directory
-WORKDIR ${WORKDIR}
+ENV NODE_ENV=development \
+    PATH="${WORKDIR}/node_modules/.bin:$PATH"
+
+ENTRYPOINT ["./local-entrypoint.sh"]
+
+CMD {{ default "CMD_LOCAL" (default "CMD" "npx tsx watch src/index.ts") | toArgs }}
+
+###########################
+# Builder                 #
+###########################
+
+FROM base AS builder
+
+# Development dependencies are needed to compile TypeScript
+ENV NODE_ENV=development
+
+# Build-stage system packages — not present in the final image
+{{ if ne (packages "" "build") "" }}
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    {{ packages "" "build" }} \
+    && rm -rf /var/lib/apt/lists/*
+{{ end }}
 
 # Install all dependencies (including devDependencies) — bind-mount manifest files
 # so they don't create an extra layer. Layer is fully cached until
@@ -42,38 +83,28 @@ COPY . .
 RUN npm run build
 
 ###########################
-# Stage 2: runtime        #
+# Release                 #
 ###########################
 
-FROM ${REGISTRY}/node:${NODE_VERSION}-slim AS runtime
+# Last stage, so a build without --target still produces the release image.
+FROM base AS release
 
 ARG WORKDIR
-
-ENV NODE_ENV=production
-
-# Install only runtime system packages — no build tools
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    {{ packages "" "runtime" }} \
-    && rm -rf /var/lib/apt/lists/*
 
 # Non-root user — uid/gid 1001 avoids conflicts with common system users
 RUN groupadd --gid 1001 app \
     && useradd --uid 1001 --gid app --shell /bin/bash --no-create-home app
 
-# Set working directory
-WORKDIR ${WORKDIR}
+# Copy compiled output and manifests from the build stage
+COPY --link --from=builder --chown=1001:1001 ${WORKDIR}/dist ./dist
+COPY --link --from=builder --chown=1001:1001 ${WORKDIR}/package*.json ./
 
-# Copy compiled output from build stage
-COPY --from=build --chown=app:app ${WORKDIR}/dist ./dist
-
-# Copy package manifests and install production dependencies only
-COPY --from=build --chown=app:app ${WORKDIR}/package*.json ./
+# Install production dependencies only
 RUN --mount=type=cache,target=/root/.npm \
     npm ci --omit=dev --ignore-scripts
 
-# entrypoint.sh runs pre-start tasks then execs CMD
-COPY --chown=app:app entrypoint.sh .
-RUN chmod +x entrypoint.sh
+# entrypoint.sh handles pre-start tasks; CMD is the actual application command.
+COPY --link --chown=1001:1001 entrypoint.sh .
 
 USER app
 
@@ -93,8 +124,6 @@ LABEL org.opencontainers.image.title="{{ var "APP_NAME" }}" \
 # Run the app             #
 ###########################
 
-EXPOSE {{ default "PORT" "3000" }}
-
 # Increase start-period to allow for migrations, warm-up, etc.
 # Override interval, timeout, start-period, or retries via --var HC_*.
 HEALTHCHECK --interval={{ default "HC_INTERVAL" "30s" }} --timeout={{ default "HC_TIMEOUT" "5s" }} --start-period={{ default "HC_START_PERIOD" "120s" }} --retries={{ default "HC_RETRIES" "3" }} \
@@ -103,4 +132,5 @@ HEALTHCHECK --interval={{ default "HC_INTERVAL" "30s" }} --timeout={{ default "H
 # entrypoint.sh handles pre-start tasks; CMD is the actual application command.
 # Default: node dist/index.js. Override with --var CMD="node dist/server.js"
 ENTRYPOINT ["./entrypoint.sh"]
+
 CMD {{ default "CMD" "node dist/index.js" | toArgs }}
