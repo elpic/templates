@@ -11,7 +11,9 @@
 - [Node Integration](https://templates.getbp.dev/templates/actions-github-integration-node): PR integration workflow for Node.js / TypeScript.
 - [Python Integration](https://templates.getbp.dev/templates/actions-github-integration-python): PR integration workflow for Python.
 - [Python Package Publish](https://templates.getbp.dev/templates/actions-github-delivery-python): Build and publish Python packages to PyPI, GitHub Packages, or JFrog Artifactory.
+- [Docker Publish](https://templates.getbp.dev/templates/actions-github-delivery-docker): Build and push a Docker image to a container registry with generated OCI tags.
 - [GitHub Release Publish](https://templates.getbp.dev/templates/actions-github-delivery-github-release): Build and create a GitHub Release with artifacts.
+- [GitHub Pages Publish](https://templates.getbp.dev/templates/actions-github-delivery-pages): Build a static site and deploy it to GitHub Pages.
 - [Drift Check](https://templates.getbp.dev/templates/actions-github-drift-check): GitHub Actions PR check that runs `blueprint check` against one or many blueprints via a CHECKS JSON array.
 
 ## Guides

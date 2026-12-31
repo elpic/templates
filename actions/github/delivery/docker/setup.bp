@@ -1,0 +1,34 @@
+# GitHub Actions — Docker publish workflow blueprint
+#
+# Render into your project:
+#   blueprint render setup.bp --template . --output .github/workflows \
+#     --var APP_NAME=myapp --var REGISTRY=ghcr.io/myorg
+#
+# Check drift:
+#   blueprint check setup.bp --template . --against .github/workflows \
+#     --var APP_NAME=myapp --var REGISTRY=ghcr.io/myorg
+#
+# Override any default at render time with --var, e.g.:
+#   blueprint render setup.bp --template . --output .github/workflows \
+#     --var APP_NAME=myapp \
+#     --var REGISTRY=ghcr.io/myorg \
+#     --var DOCKERFILE=Dockerfile \
+#     --var BUILD_CONTEXT=. \
+#     --var ADDITIONAL_TAGS=v1.0.0,stable
+
+# ── Required ──────────────────────────────────────────────────────────────────
+var APP_NAME          # Application/image name; used in image tags
+var REGISTRY          # Image registry prefix including namespace (e.g. ghcr.io/myorg)
+
+# ── Optional overrides ────────────────────────────────────────────────────────
+# var MAIN_BRANCH main              # default: main
+# var LOGIN_REGISTRY ghcr.io        # registry host for docker/login-action (ghcr.io, docker.io)
+# var REGISTRY_USERNAME "${{ github.actor }}"  # login username; default works for GHCR
+# var REGISTRY_PASSWORD "${{ secrets.GITHUB_TOKEN }}"  # login token; default works for GHCR
+# var DOCKERFILE Dockerfile         # path to the Dockerfile
+# var BUILD_CONTEXT .               # Docker build context directory
+# var BUILD_TASK ""                 # optional mise task to run before docker build
+# var ADDITIONAL_TAGS ""            # comma-separated extra image tags
+# var RUNNER ubuntu-latest          # default: ubuntu-latest
+# var TIMEOUT_MINUTES 10            # per-job timeout (minutes)
+# var ACTIONS_VERSION v2            # default: v2 — version of elpic/actions composite actions

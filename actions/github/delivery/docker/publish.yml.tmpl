@@ -1,0 +1,53 @@
+# Generated from setup.bp — do not edit directly.
+# Regenerate: blueprint render setup.bp --template . --output .github/workflows \
+#   --var APP_NAME={{ var "APP_NAME" }} --var REGISTRY={{ var "REGISTRY" }}
+# Check drift:  blueprint check setup.bp --template . --against .github/workflows \
+#   --var APP_NAME={{ var "APP_NAME" }} --var REGISTRY={{ var "REGISTRY" }}
+
+# Publish — build and push {{ var "APP_NAME" }} to {{ var "REGISTRY" }}.
+#
+# Triggers:
+#   push to {{ default "MAIN_BRANCH" "main" }} — builds and pushes the image
+#   workflow_dispatch              — manually publish the current commit
+
+name: Publish Docker Image
+
+on:
+  push:
+    branches:
+      - {{ default "MAIN_BRANCH" "main" }}
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+
+  publish:
+    name: Build and Push Image
+    runs-on: {{ default "RUNNER" "ubuntu-latest" }}
+    timeout-minutes: {{ default "TIMEOUT_MINUTES" "10" }}
+
+    steps:
+      - name: Log in to container registry
+        uses: docker/login-action@v3
+        with:
+          registry: "{{ default "LOGIN_REGISTRY" "ghcr.io" }}"
+          username: "{{ default "REGISTRY_USERNAME" "${{ github.actor }}" }}"
+          password: "{{ default "REGISTRY_PASSWORD" "${{ secrets.GITHUB_TOKEN }}" }}"
+
+{{ if ne (default "BUILD_TASK" "") "" }}
+      - name: Setup mise for pre-build task
+        uses: elpic/actions/utilities/setup-mise@{{ default "ACTIONS_VERSION" "v2" }}
+
+{{ end }}
+      - name: Build and push image
+        uses: elpic/actions/delivery/docker/publish@{{ default "ACTIONS_VERSION" "v2" }}
+        with:
+          app-name: "{{ var "APP_NAME" }}"
+          registry: "{{ var "REGISTRY" }}"
+          dockerfile: "{{ default "DOCKERFILE" "Dockerfile" }}"
+          build-context: "{{ default "BUILD_CONTEXT" "." }}"
+          build-task: "{{ default "BUILD_TASK" "" }}"
+          additional-tags: "{{ default "ADDITIONAL_TAGS" "" }}"

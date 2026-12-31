@@ -1,0 +1,46 @@
+# Generated from setup.bp — do not edit directly.
+# Regenerate: blueprint render setup.bp --template . --output .github/workflows \
+#   --var BUILD_COMMAND="{{ var "BUILD_COMMAND" }}"
+# Check drift:  blueprint check setup.bp --template . --against .github/workflows \
+#   --var BUILD_COMMAND="{{ var "BUILD_COMMAND" }}"
+
+# Deploy Pages — build the static site and publish it to GitHub Pages.
+#
+# Triggers:
+#   push to {{ default "MAIN_BRANCH" "main" }} — builds and deploys the site
+#   workflow_dispatch              — manually deploy the current commit
+
+name: Deploy Pages
+
+on:
+  push:
+    branches:
+      - {{ default "MAIN_BRANCH" "main" }}
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+
+  deploy:
+    name: Build and Deploy Site
+    runs-on: {{ default "RUNNER" "ubuntu-latest" }}
+    timeout-minutes: {{ default "TIMEOUT_MINUTES" "10" }}
+    environment:
+      name: github-pages
+
+    steps:
+      - name: Publish to GitHub Pages
+        uses: elpic/actions/delivery/pages/publish@{{ default "ACTIONS_VERSION" "v2" }}
+        with:
+          setup-command: "{{ default "SETUP_COMMAND" "" }}"
+          build-command: "{{ var "BUILD_COMMAND" }}"
+          output-directory: "{{ default "OUTPUT_DIRECTORY" "dist" }}"
+          base-path: "{{ default "BASE_PATH" "" }}"
