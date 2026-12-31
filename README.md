@@ -38,6 +38,7 @@ blueprint check setup.bp --template Dockerfile.tmpl --against Dockerfile --var A
 | [`actions/github/integration/go/`](actions/github/integration/go/) | Go PR integration — tests, lint, build, integration tests, security |
 | [`actions/github/integration/node/`](actions/github/integration/node/) | Node.js PR integration — tests, lint, build, integration tests, security |
 | [`actions/github/integration/python/`](actions/github/integration/python/) | Python PR integration — tests, lint, integration tests, security |
+| [`actions/github/integration/tauri/`](actions/github/integration/tauri/) | Tauri PR integration — Node, Rust, and Linux system deps, then frontend build, cargo check/clippy/test |
 | [`actions/github/delivery/python/`](actions/github/delivery/python/) | Python package publish — build and publish to PyPI, GitHub Packages, or JFrog |
 | [`actions/github/delivery/docker/`](actions/github/delivery/docker/) | Docker publish — build and push an image to GHCR, Docker Hub, or another registry with generated OCI tags |
 | [`actions/github/delivery/github-release/`](actions/github/delivery/github-release/) | GitHub Release — build and create a release with artifacts and release notes |

@@ -1,0 +1,41 @@
+# Generated from setup.bp — do not edit directly.
+# Regenerate: blueprint render setup.bp --template . --output .github/workflows
+# Check drift:  blueprint check setup.bp --template . --against .github/workflows
+
+# Integration — build and test the Tauri app on every PR.
+#
+# Assumes the project has package.json + package-lock.json, an npm run build
+# script, and a src-tauri/ directory containing the Rust crate (or adjust
+# PROJECT_DIRECTORY to the directory that contains both).
+
+name: Integration
+
+on:
+  pull_request:
+    branches:
+      - {{ default "MAIN_BRANCH" "main" }}
+
+permissions:
+  contents: read
+
+jobs:
+
+  tauri:
+    name: Tauri Build
+    runs-on: {{ default "RUNNER" "ubuntu-latest" }}
+    timeout-minutes: {{ default "TIMEOUT_MINUTES" "20" }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup Tauri build environment
+        uses: elpic/actions/integration/tauri/setup@{{ default "ACTIONS_VERSION" "v2" }}
+        with:
+          node-version: "{{ default "NODE_VERSION" "22" }}"
+          rust-version: "{{ default "RUST_VERSION" "stable" }}"
+
+      - name: Build frontend and test Rust crate
+        uses: elpic/actions/integration/tauri/build@{{ default "ACTIONS_VERSION" "v2" }}
+        with:
+          project-directory: "{{ default "PROJECT_DIRECTORY" "." }}"

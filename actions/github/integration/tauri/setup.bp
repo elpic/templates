@@ -1,0 +1,22 @@
+# GitHub Actions — Tauri integration workflow blueprint
+#
+# Render into your project:
+#   blueprint render setup.bp --template . --output .github/workflows
+#
+# Check drift:
+#   blueprint check setup.bp --template . --against .github/workflows
+#
+# Override defaults at render time with --var, e.g.:
+#   blueprint render setup.bp --template . --output .github/workflows \
+#     --var NODE_VERSION=20 \
+#     --var RUST_VERSION=1.77.2 \
+#     --var PROJECT_DIRECTORY=apps/desktop
+
+# ── Optional overrides ────────────────────────────────────────────────────────
+# var MAIN_BRANCH main              # default: main
+# var RUNNER ubuntu-latest          # default: ubuntu-latest
+# var NODE_VERSION 22               # default: 22 — Node.js version for setup-node
+# var RUST_VERSION stable           # default: stable — Rust toolchain version
+# var PROJECT_DIRECTORY .           # directory containing package.json and src-tauri/
+# var TIMEOUT_MINUTES 20            # per-job timeout (minutes)
+# var ACTIONS_VERSION v2            # default: v2 — version of elpic/actions composite actions

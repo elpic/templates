@@ -178,6 +178,31 @@ export const TEMPLATES: TemplateDef[] = [
     ],
   },
   {
+    slug: "actions-github-integration-tauri",
+    path: "actions/github/integration/tauri",
+    category: "actions",
+    subcategory: "github",
+    name: "Tauri Integration",
+    tagline: "PR integration workflow for Tauri desktop apps",
+    description:
+      "GitHub Actions PR workflow for Tauri apps: sets up Node.js, Rust, and Linux Tauri system dependencies, builds the frontend, then runs cargo check, clippy, and tests.",
+    blurb:
+      "Delegates setup to elpic/actions/integration/tauri/setup and build/check/test to elpic/actions/integration/tauri/build. Configurable Node version, Rust toolchain, and project directory.",
+    files: [
+      { name: "integration.yml.tmpl", purpose: "Workflow template" },
+      { name: "setup.bp", purpose: "Blueprint declaring variables" },
+    ],
+    vars: [
+      { name: "MAIN_BRANCH", required: false, default: "main", description: "Branch that PRs target" },
+      { name: "RUNNER", required: false, default: "ubuntu-latest", description: "GitHub Actions runner image" },
+      { name: "NODE_VERSION", required: false, default: "22", description: "Node.js version for setup-node" },
+      { name: "RUST_VERSION", required: false, default: "stable", description: "Rust toolchain version" },
+      { name: "PROJECT_DIRECTORY", required: false, default: ".", description: "Directory containing package.json and src-tauri/" },
+      { name: "TIMEOUT_MINUTES", required: false, default: "20", description: "Job timeout (Rust compilation needs more time)" },
+      { name: "ACTIONS_VERSION", required: false, default: "v2", description: "Version of elpic/actions composite actions" },
+    ],
+  },
+  {
     slug: "actions-github-delivery-python",
     path: "actions/github/delivery/python",
     category: "actions",

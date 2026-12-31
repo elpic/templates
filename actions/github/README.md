@@ -9,6 +9,7 @@ Composable GitHub Actions workflow templates.
 | [`integration/go/`](integration/go/) | PR integration — tests with `go tool cover`, lint, build + artifact upload, integration tests, security |
 | [`integration/node/`](integration/node/) | PR integration — tests with coverage, lint, build + artifact upload, integration tests, security |
 | [`integration/python/`](integration/python/) | PR integration — tests with `pytest` + `coverage.xml`, lint, integration tests, security |
+| [`integration/tauri/`](integration/tauri/) | PR integration — Node + Rust setup, frontend build, Rust check/clippy/test |
 | [`delivery/python/`](delivery/python/) | Python package publish — builds and publishes to PyPI, GitHub Packages, or JFrog |
 | [`delivery/docker/`](delivery/docker/) | Docker publish — builds and pushes an image to GHCR, Docker Hub, or another registry |
 | [`delivery/github-release/`](delivery/github-release/) | GitHub Release — builds and creates a release with artifacts and release notes |
