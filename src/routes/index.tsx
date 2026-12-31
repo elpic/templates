@@ -12,9 +12,33 @@ import {
   FileCode,
   Boxes,
   BookOpen,
+  Rocket,
 } from "lucide-react";
 import { TEMPLATES, REPO_URL, SITE_URL } from "@/lib/templates-data";
 import { GUIDES } from "@/lib/guides-data";
+
+const FAQS = [
+  {
+    q: "What templates are included?",
+    a: "Two container stacks (Python with uv and TypeScript/Node.js) plus eight GitHub Actions workflows: three PR integration pipelines for Go, Node.js, and Python, four delivery pipelines (Docker publish, Python package publish, GitHub Release, GitHub Pages), and a drift check workflow.",
+  },
+  {
+    q: "What is the difference between the local and release container targets?",
+    a: "Both container templates render one multi-stage Dockerfile. Build with --target local for Docker Compose with dependency volumes and local entrypoints; the default release stage installs production dependencies, runs as a non-root user, includes a healthcheck, and is ready to push to a registry.",
+  },
+  {
+    q: "Which registries and targets can the delivery workflows publish to?",
+    a: "Docker Publish logs in to GHCR by default (or Docker Hub and other registries via variables) and pushes OCI-tagged images. Python Package Publish supports PyPI Trusted Publishing, GitHub Packages, and JFrog Artifactory. GitHub Release publishes build artifacts and notes, and GitHub Pages Publish deploys a built static site.",
+  },
+  {
+    q: "Do the workflow templates depend on elpic/actions?",
+    a: "Yes. Each workflow delegates checkout, setup, tests, builds, publishing, and PR comments to reusable composite actions from elpic/actions. The actions version is configurable in setup.bp.",
+  },
+  {
+    q: "How do I keep rendered files in sync?",
+    a: "Declare versions and variables in setup.bp, render with blueprint render, and run blueprint check in CI or locally. The Drift Check workflow runs blueprint check on every pull request, fails on drift, comments the regenerate command, and removes the comment once resolved.",
+  },
+];
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -23,13 +47,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "A curated collection of blueprint templates for Dockerfiles and GitHub Actions workflows. Render once, keep in sync forever.",
+          "Blueprint templates for Dockerfiles and GitHub Actions workflows: Python/TypeScript containers, PR integration, Docker/PyPI/Pages delivery, and drift checks.",
       },
       { property: "og:title", content: "elpic/templates - Blueprint templates" },
       {
         property: "og:description",
         content:
-          "Blueprint-rendered templates for containers and CI/CD. Reference them with @github: shorthand and re-render on every change.",
+          "Blueprint-rendered Dockerfile and GitHub Actions workflow templates. Reference them with @github: shorthand and re-render on every change.",
       },
       { property: "og:type", content: "website" },
       { property: "og:url", content: `${SITE_URL}/` },
@@ -45,15 +69,39 @@ export const Route = createFileRoute("/")({
         type: "application/ld+json",
         children: JSON.stringify({
           "@context": "https://schema.org",
-          "@type": "ItemList",
-          name: "elpic/templates",
-          numberOfItems: TEMPLATES.length,
-          itemListElement: TEMPLATES.map((t, i) => ({
-            "@type": "ListItem",
-            position: i + 1,
-            url: `${SITE_URL}/templates/${t.slug}`,
-            name: t.name,
-          })),
+          "@graph": [
+            {
+              "@type": "WebSite",
+              name: "elpic/templates",
+              url: `${SITE_URL}/`,
+              description:
+                "Blueprint templates for Dockerfiles and GitHub Actions workflows: containers, PR integration, delivery, and drift checks.",
+            },
+            {
+              "@type": "Organization",
+              name: "elpic",
+              url: "https://github.com/elpic",
+            },
+            {
+              "@type": "ItemList",
+              name: "elpic/templates",
+              numberOfItems: TEMPLATES.length,
+              itemListElement: TEMPLATES.map((t, i) => ({
+                "@type": "ListItem",
+                position: i + 1,
+                url: `${SITE_URL}/templates/${t.slug}`,
+                name: t.name,
+              })),
+            },
+            {
+              "@type": "FAQPage",
+              mainEntity: FAQS.map((item) => ({
+                "@type": "Question",
+                name: item.q,
+                acceptedAnswer: { "@type": "Answer", text: item.a },
+              })),
+            },
+          ],
         }),
       },
     ],
@@ -61,44 +109,69 @@ export const Route = createFileRoute("/")({
   component: Landing,
 });
 
-const categoryMeta = {
-  containers: {
+const containerTemplates = TEMPLATES.filter((t) => t.category === "containers");
+const actionTemplates = TEMPLATES.filter((t) => t.category === "actions");
+const integrationTemplates = actionTemplates.filter((t) => t.path.includes("/integration/"));
+const deliveryTemplates = actionTemplates.filter((t) => t.path.includes("/delivery/"));
+const driftTemplates = actionTemplates.filter((t) => t.path.includes("/drift-check"));
+
+const templateFamilies: {
+  name: string;
+  icon: typeof Container;
+  blurb: string;
+  templates: typeof TEMPLATES;
+}[] = [
+  {
+    name: "Containers",
     icon: Container,
-    blurb: "Dockerfiles and container scaffolding",
+    blurb: "Single multi-stage Dockerfiles with local and release targets",
+    templates: containerTemplates,
   },
-  actions: {
+  {
+    name: "PR integration",
     icon: Workflow,
-    blurb: "GitHub Actions workflow templates",
+    blurb: "Tests, lint, build, integration tests, and security on pull requests",
+    templates: integrationTemplates,
   },
-} as const;
-
-const categoryOrder = ["containers", "actions"] as const;
-
-const categories = categoryOrder.map((name) => {
-  const items = TEMPLATES.filter((t) => t.category === name);
-  return {
-    name,
-    icon: categoryMeta[name].icon,
-    blurb: categoryMeta[name].blurb,
-    items,
-  };
-});
+  {
+    name: "Delivery",
+    icon: Rocket,
+    blurb: "Publish containers, packages, releases, and static sites",
+    templates: deliveryTemplates,
+  },
+  {
+    name: "Drift check",
+    icon: GitBranch,
+    blurb: "Fail pull requests when rendered files drift from setup.bp",
+    templates: driftTemplates,
+  },
+];
 
 const features = [
   {
-    icon: Layers,
-    title: "Blueprint-rendered",
-    body: "Each template is a .bp blueprint plus .tmpl files. Render once, re-render whenever a version bumps, and every file stays in sync.",
+    icon: Container,
+    title: "Multi-stage containers",
+    body: "Python (uv) and TypeScript (Node.js) ship one multi-stage Dockerfile with local and release targets, non-root runtime, healthchecks, and BuildKit cache mounts.",
   },
   {
-    icon: Zap,
-    title: "One source of truth",
-    body: "Declare Python version, runtime packages, and variables in setup.bp. They flow into Dockerfiles, workflows, and entrypoints automatically.",
+    icon: Workflow,
+    title: "PR integration workflows",
+    body: "Go, Node.js, and Python workflows run tests with coverage diff, lint, build artifacts, integration tests, and security checks on every pull request.",
+  },
+  {
+    icon: Rocket,
+    title: "Delivery pipelines",
+    body: "Publish Docker images to GHCR or Docker Hub, Python packages to PyPI/GitHub/JFrog, GitHub Releases with artifacts, and static sites to GitHub Pages.",
   },
   {
     icon: GitBranch,
     title: "Drift detection",
-    body: "Use blueprint check in CI to catch when a rendered file falls out of sync with its template. Comments on the PR explain the diff.",
+    body: "Use blueprint check in CI to catch when a generated Dockerfile or workflow falls out of sync with its blueprint. Comments on the PR explain the diff.",
+  },
+  {
+    icon: Layers,
+    title: "One source of truth",
+    body: "Versions, commands, registry names, and runtime packages live in setup.bp and flow into Dockerfiles, workflows, and entrypoints automatically.",
   },
   {
     icon: FileCode,
@@ -121,9 +194,15 @@ function Landing() {
             <span className="text-muted-foreground">/</span>
             <span className="text-foreground">templates</span>
           </a>
-          <nav className="hidden items-center gap-7 text-sm text-muted-foreground md:flex">
+          <nav className="hidden items-center gap-6 text-sm text-muted-foreground lg:flex">
             <a href="#categories" className="transition-colors hover:text-foreground">
-              Categories
+              Templates
+            </a>
+            <a href="#containers" className="transition-colors hover:text-foreground">
+              Containers
+            </a>
+            <a href="#workflows" className="transition-colors hover:text-foreground">
+              Workflows
             </a>
             <a href="#guides" className="transition-colors hover:text-foreground">
               Guides
@@ -167,9 +246,21 @@ function Landing() {
               Blueprint templates, <span className="text-gradient">always in sync.</span>
             </h1>
             <p className="mx-auto mt-6 max-w-2xl text-pretty text-lg text-muted-foreground">
-              A curated collection of templates for Dockerfiles and GitHub Actions workflows.
-              Declare versions once, render every file, and detect drift automatically in CI.
+              Production-ready Dockerfiles and GitHub Actions workflows for Python, TypeScript, Go,
+              Node.js, Docker, PyPI, and GitHub Pages. Declare versions once, render every file, and
+              detect drift automatically in CI.
             </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-2 font-mono text-xs text-muted-foreground">
+              <span className="rounded-full border border-border bg-card/60 px-3 py-1">
+                {TEMPLATES.length} templates
+              </span>
+              <span className="rounded-full border border-border bg-card/60 px-3 py-1">
+                {containerTemplates.length} container stacks
+              </span>
+              <span className="rounded-full border border-border bg-card/60 px-3 py-1">
+                {actionTemplates.length} GitHub Actions workflows
+              </span>
+            </div>
             <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={REPO_URL}
@@ -182,10 +273,10 @@ function Landing() {
                 <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </a>
               <a
-                href="#usage"
+                href="#categories"
                 className="inline-flex items-center gap-2 rounded-md border border-border bg-card/60 px-5 py-3 text-sm font-medium backdrop-blur transition-colors hover:bg-secondary"
               >
-                See usage
+                Explore templates
               </a>
             </div>
 
@@ -219,7 +310,7 @@ function Landing() {
       <section className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-6 py-20">
           <h2 className="sr-only">Key features</h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {features.map((f) => (
               <div
                 key={f.title}
@@ -236,70 +327,239 @@ function Landing() {
         </div>
       </section>
 
-      {/* Categories */}
+      {/* Templates */}
       <section id="categories" className="border-t border-border/60">
         <div className="mx-auto max-w-6xl px-6 py-20">
-          <div className="mb-12 flex items-end justify-between gap-6">
-            <div>
+          <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+            <div className="max-w-2xl">
               <p className="font-mono text-xs uppercase tracking-widest text-primary">
                 / templates
               </p>
               <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-                Pick a template, render, ship.
+                Every template in one catalog.
               </h2>
+              <p className="mt-4 text-muted-foreground">
+                {TEMPLATES.length} templates across containers, pull-request integration, delivery
+                pipelines, and drift detection. Pick one, render it with blueprint, and keep it
+                current on every change.
+              </p>
             </div>
             <a
               href={REPO_URL}
               target="_blank"
               rel="noreferrer"
-              className="hidden text-sm text-muted-foreground transition-colors hover:text-foreground sm:inline-flex sm:items-center sm:gap-1"
+              className="inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
             >
-              View all <ArrowRight className="h-4 w-4" />
+              View source <ArrowRight className="h-4 w-4" />
             </a>
           </div>
 
           <div className="grid gap-5 md:grid-cols-2">
-            {categories.map((cat) => (
+            {templateFamilies.map((family) => (
               <div
-                key={cat.name}
+                key={family.name}
                 className="group relative overflow-hidden rounded-xl border border-border bg-card p-6 transition-all hover:border-primary/40"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="grid h-10 w-10 place-items-center rounded-lg bg-secondary text-primary">
-                      <cat.icon className="h-5 w-5" />
+                      <family.icon className="h-5 w-5" />
                     </div>
                     <div>
-                      <h3 className="font-mono text-lg font-semibold">
-                        {cat.name}
-                        <span className="text-muted-foreground">/</span>
-                      </h3>
-                      <p className="text-sm text-muted-foreground">{cat.blurb}</p>
+                      <h3 className="font-mono text-lg font-semibold">{family.name}</h3>
+                      <p className="text-sm text-muted-foreground">{family.blurb}</p>
                     </div>
                   </div>
                   <span className="rounded-full border border-border bg-secondary/60 px-2.5 py-1 font-mono text-xs text-muted-foreground">
-                    {cat.items.length}
+                    {family.templates.length}
                   </span>
                 </div>
                 <ul className="mt-5 space-y-2">
-                  {cat.items.map((t) => (
+                  {family.templates.map((t) => (
                     <li key={t.slug}>
                       <Link
                         to="/templates/$slug"
                         params={{ slug: t.slug }}
-                        className="group/item flex items-center justify-between gap-3 rounded-md border border-border bg-background/40 px-3 py-2.5 transition-colors hover:border-primary/50"
+                        className="group/item flex items-start justify-between gap-3 rounded-md border border-border bg-background/40 px-3 py-2.5 transition-colors hover:border-primary/50"
                       >
                         <div className="min-w-0">
                           <div className="font-mono text-xs text-primary">{t.path}</div>
-                          <div className="mt-0.5 truncate text-sm text-foreground/90">{t.name}</div>
+                          <div className="mt-0.5 text-sm font-medium text-foreground/90">
+                            {t.name}
+                          </div>
+                          <div className="mt-0.5 text-xs text-muted-foreground">{t.tagline}</div>
                         </div>
-                        <ArrowRight className="h-4 w-4 flex-none text-muted-foreground transition-transform group-hover/item:translate-x-0.5 group-hover/item:text-primary" />
+                        <ArrowRight className="mt-1 h-4 w-4 flex-none text-muted-foreground transition-transform group-hover/item:translate-x-0.5 group-hover/item:text-primary" />
                       </Link>
                     </li>
                   ))}
                 </ul>
               </div>
             ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Container builds */}
+      <section id="containers" className="border-t border-border/60">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="grid items-start gap-10 lg:grid-cols-2">
+            <div>
+              <p className="font-mono text-xs uppercase tracking-widest text-primary">
+                / container builds
+              </p>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+                One Dockerfile. Local and release targets.
+              </h2>
+              <p className="mt-4 text-muted-foreground">
+                The Python and TypeScript templates render a single multi-stage Dockerfile instead
+                of separate dev and production files. Use the local target for Docker Compose and
+                ship the default release stage as your production image.
+              </p>
+              <ul className="mt-6 space-y-3 text-sm">
+                {[
+                  "Local target: compose-friendly image with dependency volumes and local entrypoint",
+                  "Release stage: production dependencies only, non-root user, healthcheck, OCI labels",
+                  "Python uses uv with BuildKit cache mounts; TypeScript uses Node.js and tsc",
+                  "Pre-start commands, CMD, ports, registry, and versions all live in setup.bp",
+                ].map((line) => (
+                  <li key={line} className="flex items-start gap-3">
+                    <Check className="mt-0.5 h-4 w-4 flex-none text-primary" />
+                    <span className="text-foreground/90">{line}</span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-6 flex flex-wrap gap-3">
+                {containerTemplates.map((t) => (
+                  <Link
+                    key={t.slug}
+                    to="/templates/$slug"
+                    params={{ slug: t.slug }}
+                    className="inline-flex items-center gap-2 rounded-md border border-border bg-card px-3 py-2 text-sm font-medium transition-colors hover:border-primary/50"
+                  >
+                    {t.name} <ArrowRight className="h-4 w-4" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+            <div className="overflow-hidden rounded-xl border border-border bg-card shadow-2xl shadow-black/40">
+              <div className="flex items-center gap-2 border-b border-border bg-secondary/60 px-4 py-2.5">
+                <Terminal className="h-4 w-4 text-muted-foreground" />
+                <span className="font-mono text-xs text-muted-foreground">container targets</span>
+              </div>
+              <pre className="overflow-x-auto px-5 py-5 font-mono text-[13px] leading-relaxed">
+                <code
+                  dangerouslySetInnerHTML={{
+                    __html:
+                      '<span class="text-muted-foreground"># local target for Docker Compose</span>\n' +
+                      '<span class="text-foreground">$ docker build --target local -t myapp:dev .</span>\n' +
+                      "\n" +
+                      '<span class="text-muted-foreground"># release stage is the default stage</span>\n' +
+                      '<span class="text-foreground">$ docker build -t myapp:latest .</span>\n' +
+                      "\n" +
+                      '<span class="text-muted-foreground"># versions and commands come from setup.bp</span>\n' +
+                      '<span class="text-primary">PYTHON_VERSION=3.12.3</span> <span class="text-muted-foreground">·</span> <span class="text-primary">NODE_VERSION=22.14.0</span>',
+                  }}
+                />
+              </pre>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Workflows */}
+      <section id="workflows" className="border-t border-border/60">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs uppercase tracking-widest text-primary">/ workflows</p>
+            <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+              PR integration and delivery, wired end to end.
+            </h2>
+            <p className="mt-4 text-muted-foreground">
+              Every workflow template delegates checkout, setup, tests, builds, and publishing to
+              reusable composite actions from{" "}
+              <a
+                href="https://actions.getbp.dev/"
+                className="text-primary underline underline-offset-2 hover:no-underline"
+              >
+                elpic/actions
+              </a>
+              . Task names, registries, and the actions version are variables in setup.bp.
+            </p>
+          </div>
+
+          <div className="mt-10 grid gap-5 lg:grid-cols-2">
+            <div className="rounded-xl border border-border bg-card p-6">
+              <div className="flex items-center gap-3">
+                <div className="grid h-10 w-10 place-items-center rounded-lg bg-secondary text-primary">
+                  <Workflow className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold">PR integration workflows</h3>
+                  <p className="text-sm text-muted-foreground">
+                    Five parallel checks on every pull request
+                  </p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                Test with coverage comparison against the main branch, run the linter, build and
+                upload an artifact, run integration tests, and scan for security issues — for Go,
+                Node.js, and Python projects.
+              </p>
+              <ul className="mt-4 space-y-2">
+                {integrationTemplates.map((t) => (
+                  <li key={t.slug}>
+                    <Link
+                      to="/templates/$slug"
+                      params={{ slug: t.slug }}
+                      className="group/item flex items-center justify-between gap-3 rounded-md border border-border bg-background/40 px-3 py-2 text-sm transition-colors hover:border-primary/50"
+                    >
+                      <span>
+                        <span className="font-mono text-xs text-primary">{t.path}</span>
+                        <span className="mx-2 text-muted-foreground">·</span>
+                        <span className="text-foreground/90">{t.tagline}</span>
+                      </span>
+                      <ArrowRight className="h-4 w-4 flex-none text-muted-foreground transition-transform group-hover/item:translate-x-0.5 group-hover/item:text-primary" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-border bg-card p-6">
+              <div className="flex items-center gap-3">
+                <div className="grid h-10 w-10 place-items-center rounded-lg bg-secondary text-primary">
+                  <Rocket className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold">Delivery workflows</h3>
+                  <p className="text-sm text-muted-foreground">Publish on every push to main</p>
+                </div>
+              </div>
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                Push OCI-tagged Docker images to GHCR or Docker Hub, publish Python wheels to PyPI
+                via Trusted Publishing, GitHub Packages, or JFrog, create GitHub Releases with
+                artifacts, and deploy static sites to GitHub Pages.
+              </p>
+              <ul className="mt-4 space-y-2">
+                {deliveryTemplates.map((t) => (
+                  <li key={t.slug}>
+                    <Link
+                      to="/templates/$slug"
+                      params={{ slug: t.slug }}
+                      className="group/item flex items-center justify-between gap-3 rounded-md border border-border bg-background/40 px-3 py-2 text-sm transition-colors hover:border-primary/50"
+                    >
+                      <span>
+                        <span className="font-mono text-xs text-primary">{t.path}</span>
+                        <span className="mx-2 text-muted-foreground">·</span>
+                        <span className="text-foreground/90">{t.tagline}</span>
+                      </span>
+                      <ArrowRight className="h-4 w-4 flex-none text-muted-foreground transition-transform group-hover/item:translate-x-0.5 group-hover/item:text-primary" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -443,6 +703,24 @@ function Landing() {
             , fails the build if rendered files have drifted, and posts a comment explaining what
             changed and how to fix it. The comment auto-removes when drift is resolved.
           </p>
+        </div>
+      </section>
+
+      {/* FAQ */}
+      <section id="faq" className="border-t border-border/60">
+        <div className="mx-auto max-w-6xl px-6 py-20">
+          <p className="font-mono text-xs uppercase tracking-widest text-primary">/ faq</p>
+          <h2 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
+            Questions, answered.
+          </h2>
+          <div className="mt-10 grid gap-4 md:grid-cols-2">
+            {FAQS.map((item) => (
+              <article key={item.q} className="rounded-xl border border-border bg-card p-6">
+                <h3 className="text-base font-semibold">{item.q}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.a}</p>
+              </article>
+            ))}
+          </div>
         </div>
       </section>
 

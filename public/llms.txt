@@ -4,7 +4,7 @@
 
 ## Pages
 
-- [Home](https://templates.getbp.dev/): Overview of all blueprint templates, categories, and the render command.
+- [Home](https://templates.getbp.dev/): Overview of all 10 blueprint templates across containers, PR integration, Docker/PyPI/GitHub delivery, GitHub Pages, and drift checks.
 - [Python Container](https://templates.getbp.dev/templates/containers-python): Single multi-stage Dockerfile with local (compose) and release targets for Python.
 - [TypeScript Container](https://templates.getbp.dev/templates/containers-typescript): Single multi-stage Dockerfile with local (compose) and release targets for Node.js / TypeScript.
 - [Go Integration](https://templates.getbp.dev/templates/actions-github-integration-go): PR integration workflow for Go projects.
