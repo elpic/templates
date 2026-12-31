@@ -55,13 +55,13 @@ export const GUIDES: GuideDef[] = [
   --var APP_NAME=myapp`,
         },
         after: [
-          "The template renders Dockerfile, entrypoint.sh, local-entrypoint.sh, .dockerignore, and the setup.bp blueprint that declares Python and uv versions. Keep setup.bp beside the generated files so you can re-render and drift-check later.",
+          "The template renders Dockerfile, entrypoint.sh, local-entrypoint.sh, .dockerignore, and the setup.bp blueprint that declares Python and uv versions. Keep entrypoint.sh and local-entrypoint.sh executable in your project (chmod +x); the Dockerfile does not add the executable bit. Keep setup.bp beside the generated files so you can re-render and drift-check later.",
         ],
       },
       {
         heading: "What the Dockerfile does",
         bullets: [
-          "Shared stages: base installs runtime system packages and sets Python env vars and /venv; uv adds uv/uvx and container-friendly uv settings.",
+          "Shared stages: base installs runtime system packages and sets Python env vars and /venv; the package manager (uv) stage adds uv/uvx and container-friendly uv settings.",
           "Local target: build with --target local (or build.target: local in Docker Compose). The stage does not copy code or install deps at build time; mount .:/app and a named /venv volume, and local-entrypoint.sh runs uv sync plus optional PRE_START_LOCAL before exec'ing CMD_LOCAL.",
           "Builder stage: installs build tools, creates /venv, and installs production dependencies with uv using BuildKit cache mounts and bind-mounted lockfiles.",
           "Release stage: the last stage (so a plain docker build produces it) starts from base, creates uid/gid 1001 (app), runs as that non-root user, and copies /venv and the app from builder with COPY --link.",
@@ -104,11 +104,11 @@ export const GUIDES: GuideDef[] = [
     faq: [
       {
         q: "Does the Python container template use uv?",
-        a: "Yes. The uv stage adds uv/uvx, the builder stage runs uv sync --frozen --no-install-project --no-editable --no-dev with lockfile bind mounts and a BuildKit uv cache mount, and the release stage copies /venv from the builder.",
+        a: "Yes. The package manager (uv) stage adds uv/uvx, the builder stage runs uv sync --frozen --no-install-project --no-editable --no-dev with lockfile bind mounts and a BuildKit uv cache mount, and the release stage copies /venv from the builder.",
       },
       {
         q: "How do I run migrations before the app starts?",
-        a: "Set PRE_START in setup.bp for the release entrypoint (for example python manage.py migrate) and PRE_START_LOCAL for the local entrypoint. entrypoint.sh and local-entrypoint.sh run them before exec'ing CMD.",
+        a: "Set PRE_START in setup.bp for the release entrypoint (for example python manage.py migrate) and PRE_START_LOCAL for the local entrypoint. entrypoint.sh and local-entrypoint.sh run them before exec'ing CMD (release) or CMD_LOCAL (local).",
       },
       {
         q: "How do I change the Python version?",
@@ -162,7 +162,7 @@ export const GUIDES: GuideDef[] = [
   --var APP_NAME=myapp`,
         },
         after: [
-          "The template writes Dockerfile, entrypoint.sh, local-entrypoint.sh, .dockerignore, and setup.bp, which declares the Node.js version used by the image.",
+          "The template writes Dockerfile, entrypoint.sh, local-entrypoint.sh, .dockerignore, and setup.bp, which declares the Node.js version used by the image. Keep entrypoint.sh and local-entrypoint.sh executable in your project (chmod +x); the Dockerfile does not add the executable bit.",
         ],
       },
       {

@@ -34,7 +34,7 @@ export const TEMPLATES: TemplateDef[] = [
     description:
       "One multi-stage Python Dockerfile with a local target for Docker Compose and a release target as the default stage, rendered from a single blueprint that drives Python version and packages.",
     blurb:
-      "Shared base and uv stages, local target with a /venv volume and entrypoint-driven uv sync, and a non-root release stage copied with COPY --link.",
+      "Shared base and package manager (uv) stages, local target with a /venv volume and entrypoint-driven uv sync, and a non-root release stage copied with COPY --link.",
     files: [
       { name: "Dockerfile.tmpl", purpose: "Single multi-stage Dockerfile — local target for compose, release target by default" },
       { name: "entrypoint.sh.tmpl", purpose: "Release entrypoint — runs pre-start tasks then execs CMD" },
