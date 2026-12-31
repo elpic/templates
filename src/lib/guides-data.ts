@@ -37,10 +37,10 @@ export const GUIDES: GuideDef[] = [
     title: "Python Dockerfile with uv: a multi-stage template",
     metaTitle: "Python Dockerfile with uv — multi-stage template guide",
     description:
-      "Render a production-ready multi-stage Python Dockerfile with uv, a non-root user, BuildKit cache mounts, and a dev variant from one Blueprint template.",
+      "Render a production-ready multi-stage Python Dockerfile with uv, a non-root user, BuildKit cache mounts, and a local compose target from one Blueprint template.",
     intro:
-      "The containers/python template produces a production Dockerfile, a development Dockerfile, entrypoints, and a .dockerignore from one setup.bp blueprint. Change a version once and re-render instead of editing generated files by hand.",
-    updated: "2026-12-27",
+      "The containers/python template produces one multi-stage Dockerfile with a local target for Docker Compose and a release target as the default, plus entrypoints and a .dockerignore from one setup.bp blueprint. Change a version once and re-render instead of editing generated files by hand.",
+    updated: "2026-12-31",
     sections: [
       {
         heading: "Render the Python container template",
@@ -55,22 +55,24 @@ export const GUIDES: GuideDef[] = [
   --var APP_NAME=myapp`,
         },
         after: [
-          "The template renders Dockerfile, Dockerfile.local, entrypoint.sh, local-entrypoint.sh, .dockerignore, and the setup.bp blueprint that declares Python and uv versions. Keep setup.bp beside the generated files so you can re-render and drift-check later.",
+          "The template renders Dockerfile, entrypoint.sh, local-entrypoint.sh, .dockerignore, and the setup.bp blueprint that declares Python and uv versions. Keep setup.bp beside the generated files so you can re-render and drift-check later.",
         ],
       },
       {
-        heading: "What the production image does",
+        heading: "What the Dockerfile does",
         bullets: [
-          "Two-stage build: a deps stage installs production dependencies with uv using BuildKit cache mounts, then a slim runtime stage copies only the virtualenv and application code.",
-          "Non-root runtime: the image creates uid/gid 1001 (app) and runs as that user, so the container does not run as root.",
-          "Entrypoint wrapper: entrypoint.sh runs optional pre-start tasks (migrations, for example) and then execs CMD, which defaults to python -m myapp.",
-          "Versions and settings live in setup.bp: PYTHON_VERSION, UV_VERSION, REGISTRY, WORKDIR, PORT, CMD, and pre-start hooks are declared there.",
+          "Shared stages: base installs runtime system packages and sets Python env vars and /venv; uv adds uv/uvx and container-friendly uv settings.",
+          "Local target: build with --target local (or build.target: local in Docker Compose). The stage does not copy code or install deps at build time; mount .:/app and a named /venv volume, and local-entrypoint.sh runs uv sync plus optional PRE_START_LOCAL before exec'ing CMD_LOCAL.",
+          "Builder stage: installs build tools, creates /venv, and installs production dependencies with uv using BuildKit cache mounts and bind-mounted lockfiles.",
+          "Release stage: the last stage (so a plain docker build produces it) starts from base, creates uid/gid 1001 (app), runs as that non-root user, and copies /venv and the app from builder with COPY --link.",
+          "Entrypoint wrapper: entrypoint.sh runs optional PRE_START tasks (migrations, for example) and then execs CMD, which defaults to python -m myapp.",
+          "Versions and settings live in setup.bp: PYTHON_VERSION, UV_VERSION, REGISTRY, WORKDIR, PORT, CMD, CMD_LOCAL, and pre-start hooks are declared there.",
         ],
       },
       {
         heading: "Customize variables safely",
         paragraphs: [
-          "Pass project overrides at render time or set them in setup.bp. The dev variant Dockerfile.local is a single-stage image with volume-mounted code and a local entrypoint, meant for docker compose development.",
+          "Pass project overrides at render time or set them in setup.bp. Use CMD for the release command and CMD_LOCAL for the local compose command (for example python -m myapp --reload). Build the local image with --target local and mount .:/app plus a named /venv volume so local-entrypoint.sh can sync dependencies on start.",
         ],
         code: {
           label: "override defaults",
@@ -102,19 +104,19 @@ export const GUIDES: GuideDef[] = [
     faq: [
       {
         q: "Does the Python container template use uv?",
-        a: "Yes. The deps stage installs uv and runs uv sync --frozen --no-dev with lockfile bind mounts and a BuildKit uv cache mount, then the runtime stage copies the virtualenv.",
+        a: "Yes. The uv stage adds uv/uvx, the builder stage runs uv sync --frozen --no-install-project --no-editable --no-dev with lockfile bind mounts and a BuildKit uv cache mount, and the release stage copies /venv from the builder.",
       },
       {
         q: "How do I run migrations before the app starts?",
-        a: "Set the PRE_START variable in setup.bp (for example python manage.py migrate). entrypoint.sh runs it before exec'ing CMD.",
+        a: "Set PRE_START in setup.bp for the release entrypoint (for example python manage.py migrate) and PRE_START_LOCAL for the local entrypoint. entrypoint.sh and local-entrypoint.sh run them before exec'ing CMD.",
       },
       {
         q: "How do I change the Python version?",
-        a: "Update PYTHON_VERSION in setup.bp and re-render. blueprint check will flag the rendered Dockerfiles if they still carry the old version.",
+        a: "Update PYTHON_VERSION in setup.bp and re-render. blueprint check will flag the rendered Dockerfile if it still carries the old version.",
       },
       {
-        q: "What is Dockerfile.local for?",
-        a: "It is the single-stage development variant with volume-mounted code and local-entrypoint.sh, intended for docker compose in local development.",
+        q: "How do I run the local/dev target?",
+        a: "Build the local stage with --target local (set build.target: local in Docker Compose), mount .:/app and a named volume at /venv, and run local-entrypoint.sh. It runs uv sync and optional PRE_START_LOCAL, then execs CMD_LOCAL.",
       },
     ],
     templateSlugs: ["containers-python"],
@@ -142,10 +144,10 @@ export const GUIDES: GuideDef[] = [
     title: "Node.js and TypeScript Dockerfile: a multi-stage template",
     metaTitle: "Node.js & TypeScript multi-stage Dockerfile template",
     description:
-      "Render a two-stage Node.js/TypeScript production Dockerfile with a non-root runtime, npm ci build cache, a dev variant, and versions from one setup.bp.",
+      "Render a single multi-stage Node.js/TypeScript Dockerfile with a non-root release stage, npm ci build cache, a local compose target, and versions from one setup.bp.",
     intro:
-      "The containers/typescript template generates a production Dockerfile, a development Dockerfile, entrypoints, and a .dockerignore from one setup.bp blueprint. Node version, start command, and image settings come from the blueprint.",
-    updated: "2026-12-27",
+      "The containers/typescript template generates one multi-stage Dockerfile with a local target for Docker Compose and a release target as the default, plus entrypoints and a .dockerignore from one setup.bp blueprint. Node version, start commands, and image settings come from the blueprint.",
+    updated: "2026-12-31",
     sections: [
       {
         heading: "Render the TypeScript container template",
@@ -160,28 +162,30 @@ export const GUIDES: GuideDef[] = [
   --var APP_NAME=myapp`,
         },
         after: [
-          "The template writes Dockerfile, Dockerfile.local, entrypoint.sh, local-entrypoint.sh, .dockerignore, and setup.bp, which declares the Node.js version used by the image.",
+          "The template writes Dockerfile, entrypoint.sh, local-entrypoint.sh, .dockerignore, and setup.bp, which declares the Node.js version used by the image.",
         ],
       },
       {
-        heading: "What the production image does",
+        heading: "What the Dockerfile does",
         bullets: [
-          "Build stage: runs npm ci with a BuildKit npm cache mount, copies the source, and runs npm run build to compile TypeScript into dist.",
-          "Runtime stage: copies dist and the package manifests from the build stage, then installs production dependencies only with npm ci --omit=dev.",
-          "Non-root runtime: creates uid/gid 1001 (app), copies files owned by app, and switches to USER app.",
-          "Entrypoint wrapper: entrypoint.sh runs optional pre-start tasks (for example migrations) and then execs CMD, which defaults to node dist/index.js.",
+          "Shared base stage: Node slim with runtime system packages, WORKDIR, and EXPOSE; every later stage starts from here.",
+          "Local target: build with --target local (or build.target: local in Docker Compose). The stage does not copy code or install deps at build time; mount .:/app and a named node_modules volume, and local-entrypoint.sh runs npm install plus optional PRE_START_LOCAL before exec'ing CMD_LOCAL.",
+          "Builder stage: sets NODE_ENV=development, installs all dependencies with npm ci using bind-mounted manifests and a BuildKit npm cache mount, copies the source, and runs npm run build to compile TypeScript into dist.",
+          "Release stage: the last stage (so a plain docker build produces it) starts from base, creates uid/gid 1001 (app), copies dist and package manifests from builder with COPY --link, installs production dependencies only with npm ci --omit=dev --ignore-scripts, and runs as USER app.",
+          "Entrypoint wrapper: entrypoint.sh runs optional PRE_START tasks (for example migrations) and then execs CMD, which defaults to node dist/index.js.",
         ],
       },
       {
         heading: "Change the start command or Node version",
         paragraphs: [
-          "Set CMD in setup.bp when your server entrypoint is not dist/index.js, or override variables at render time. NODE_VERSION is passed to both stages as a build argument.",
+          "Set CMD in setup.bp when your release entrypoint is not dist/index.js, and CMD_LOCAL for the local compose command (for example npx tsx watch src/server.ts), or override variables at render time. NODE_VERSION is passed to the base stage as a build argument.",
         ],
         code: {
           label: "setup.bp overrides",
           content: `var APP_NAME myapp
 var NODE_VERSION 22.14.0
 var CMD node dist/server.js
+var CMD_LOCAL "npx tsx watch src/server.ts"
 var PORT 3000`,
         },
         after: [
@@ -204,20 +208,20 @@ var PORT 3000`,
     ],
     faq: [
       {
-        q: "Does the runtime stage install devDependencies?",
-        a: "No. The build stage installs everything needed to compile TypeScript, while the runtime stage runs npm ci --omit=dev so only production dependencies ship in the final image.",
+        q: "Does the release stage install devDependencies?",
+        a: "No. The builder stage sets NODE_ENV=development and installs everything needed to compile TypeScript, while the release stage runs npm ci --omit=dev --ignore-scripts so only production dependencies ship in the final image.",
       },
       {
         q: "How do I pin Node.js to a specific version?",
-        a: "Set NODE_VERSION in setup.bp (default 22.14.0) and re-render. The value is passed as a build argument to both node:${NODE_VERSION}-slim stages.",
+        a: "Set NODE_VERSION in setup.bp (default 22.14.0) and re-render. The value is passed as a build argument to the node:${NODE_VERSION}-slim base stage.",
       },
       {
         q: "How do I change the start command?",
-        a: "Set CMD in setup.bp, for example node dist/server.js, or pass --var CMD=... when rendering. The default is node dist/index.js.",
+        a: "Set CMD in setup.bp for the release command (for example node dist/server.js) and CMD_LOCAL for the local compose command, or pass --var CMD=... / --var CMD_LOCAL=... when rendering. Defaults are node dist/index.js and npx tsx watch src/index.ts.",
       },
       {
-        q: "Is there a development Dockerfile?",
-        a: "Yes. Dockerfile.local is a single-stage variant with volume-mounted code and local-entrypoint.sh for local docker compose workflows.",
+        q: "How do I run the local/dev target?",
+        a: "Build the local stage with --target local (set build.target: local in Docker Compose), mount .:/app and a named volume at /app/node_modules, and run local-entrypoint.sh. It runs npm install and optional PRE_START_LOCAL, then execs CMD_LOCAL.",
       },
     ],
     templateSlugs: ["containers-typescript"],

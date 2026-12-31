@@ -5,8 +5,8 @@
 ## Pages
 
 - [Home](https://templates.getbp.dev/): Overview of all blueprint templates, categories, and the render command.
-- [Python Container](https://templates.getbp.dev/templates/containers-python): Multi-stage prod + dev Dockerfiles for Python.
-- [TypeScript Container](https://templates.getbp.dev/templates/containers-typescript): Multi-stage prod + dev Dockerfiles for Node.js / TypeScript.
+- [Python Container](https://templates.getbp.dev/templates/containers-python): Single multi-stage Dockerfile with local (compose) and release targets for Python.
+- [TypeScript Container](https://templates.getbp.dev/templates/containers-typescript): Single multi-stage Dockerfile with local (compose) and release targets for Node.js / TypeScript.
 - [Go Integration](https://templates.getbp.dev/templates/actions-github-integration-go): PR integration workflow for Go projects.
 - [Node Integration](https://templates.getbp.dev/templates/actions-github-integration-node): PR integration workflow for Node.js / TypeScript.
 - [Python Integration](https://templates.getbp.dev/templates/actions-github-integration-python): PR integration workflow for Python.
@@ -17,8 +17,8 @@
 ## Guides
 
 - [Guides index](https://templates.getbp.dev/guides): Blueprint template walkthroughs.
-- [Python Dockerfile with uv](https://templates.getbp.dev/guides/python-dockerfile): Multi-stage Python Dockerfile with uv, non-root runtime, and dev variant.
-- [Node.js and TypeScript Dockerfile](https://templates.getbp.dev/guides/node-dockerfile): Multi-stage Node.js/TypeScript Dockerfile with production-only runtime deps.
+- [Python Dockerfile with uv](https://templates.getbp.dev/guides/python-dockerfile): Multi-stage Python Dockerfile with uv, non-root release stage, and local compose target.
+- [Node.js and TypeScript Dockerfile](https://templates.getbp.dev/guides/node-dockerfile): Multi-stage Node.js/TypeScript Dockerfile with local compose target and production-only release deps.
 - [Prevent drift in CI](https://templates.getbp.dev/guides/prevent-drift-ci): Run blueprint check on pull requests with the Drift Check workflow template.
 
 ## Resources
