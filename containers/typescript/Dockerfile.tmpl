@@ -105,7 +105,6 @@ RUN --mount=type=cache,target=/root/.npm \
 
 # entrypoint.sh handles pre-start tasks; CMD is the actual application command.
 COPY --link --chown=1001:1001 entrypoint.sh .
-RUN chmod +x entrypoint.sh
 
 USER app
 
