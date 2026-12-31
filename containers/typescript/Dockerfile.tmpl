@@ -51,6 +51,7 @@ ENV NODE_ENV=development \
     PATH="${WORKDIR}/node_modules/.bin:$PATH"
 
 ENTRYPOINT ["./local-entrypoint.sh"]
+
 CMD {{ default "CMD_LOCAL" (default "CMD" "npx tsx watch src/index.ts") | toArgs }}
 
 ###########################
@@ -132,4 +133,5 @@ HEALTHCHECK --interval={{ default "HC_INTERVAL" "30s" }} --timeout={{ default "H
 # entrypoint.sh handles pre-start tasks; CMD is the actual application command.
 # Default: node dist/index.js. Override with --var CMD="node dist/server.js"
 ENTRYPOINT ["./entrypoint.sh"]
+
 CMD {{ default "CMD" "node dist/index.js" | toArgs }}

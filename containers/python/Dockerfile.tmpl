@@ -77,6 +77,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 ENV PATH="/venv/bin:$PATH"
 
 ENTRYPOINT ["./local-entrypoint.sh"]
+
 CMD {{ default "CMD_LOCAL" (default "CMD" (printf "python -m %s" (var "APP_NAME"))) | toArgs }}
 
 ###########################
@@ -148,4 +149,5 @@ HEALTHCHECK --interval={{ default "HC_INTERVAL" "30s" }} --timeout={{ default "H
 # entrypoint.sh handles pre-start tasks; CMD is the actual application command.
 # Default: python -m <APP_NAME>. Override with --var CMD="gunicorn myapp.wsgi"
 ENTRYPOINT ["./entrypoint.sh"]
+
 CMD {{ default "CMD" (printf "python -m %s" (var "APP_NAME")) | toArgs }}
